@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://d013v8miunqhu"]
+
+[ext_resource type="Script" uid="uid://b5xdqga0qoc2s" path="res://scripts/settings_menu.gd" id="1_05p07"]
+
+[node name="SettingsMenu" type="Control" unique_id=1817706970]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_05p07")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=987936712]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3137255, 0.78431374, 0.47058824, 1)
+
+[node name="TitleLabel" type="Label" parent="." unique_id=19264875]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -93.0
+offset_right = 93.0
+offset_bottom = 67.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 48
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="." unique_id=566494155]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -52.0
+offset_right = 120.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Back"
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1377972582]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1709126760]
+layout_mode = 2
+theme_override_constants/separation = 20
