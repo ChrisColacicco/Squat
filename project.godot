@@ -15,6 +15,14 @@ run/main_scene="uid://po5l2kyv5kmt"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://b1u7ftwaqyui5"
+
+[autoload]
+
+GameSettings="*uid://dwe34i6ujf4da"
+
 [display]
 
 window/stretch/mode="canvas_items"

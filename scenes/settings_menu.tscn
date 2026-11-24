@@ -29,6 +29,9 @@ offset_left = -93.0
 offset_right = 93.0
 offset_bottom = 67.0
 grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 48
 text = "Settings"
 horizontal_alignment = 1
@@ -62,3 +65,63 @@ mouse_filter = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1709126760]
 layout_mode = 2
 theme_override_constants/separation = 20
+
+[node name="MasterRow" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=595884763]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="MasterLabel" type="Label" parent="CenterContainer/VBoxContainer/MasterRow" unique_id=2056447290]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Master Volume:"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/VBoxContainer/MasterRow" unique_id=211891003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=259618949]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="MusicLabel" type="Label" parent="CenterContainer/VBoxContainer/MusicRow" unique_id=568765105]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Music Volume:"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/VBoxContainer/MusicRow" unique_id=1918411164]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxRow" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=559178793]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/VBoxContainer/SfxRow" unique_id=1764303482]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Sfx Volume:"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/VBoxContainer/SfxRow" unique_id=565124847]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
