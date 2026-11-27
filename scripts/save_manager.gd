@@ -4,6 +4,7 @@ const SLOT_COUNT := 3
 
 var current_slot := 0
 var current_data := {}
+var continue_mode := false
 
 func _path(slot: int) -> String:
 	return "user://save_slot_%d.json" % slot
