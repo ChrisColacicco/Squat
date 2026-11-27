@@ -25,13 +25,7 @@ func _on_slot_pressed(slot: int) -> void:
 	if SaveManager.slot_exists(slot):
 		print("Slot ", slot, " has a save, loading comes later")
 	else:
-		# TEMPORARY: writes a fake save so you can see the slot display.
-		# The character creator will replace this next.
-		SaveManager.write_slot(slot, {
-			"name": "Test",
-			"date": Time.get_date_string_from_system()
-		})
-		_refresh_slots()
+		get_tree().change_scene_to_file("res://scenes/character_creator.tscn")
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
