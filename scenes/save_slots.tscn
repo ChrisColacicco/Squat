@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://cgfc6g24nsvum"]
+
+[ext_resource type="Script" uid="uid://dsvm3pbt8q2a1" path="res://scripts/save_slots.gd" id="1_x2vf8"]
+
+[node name="SaveSlots" type="Control" unique_id=742940055]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_x2vf8")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1062981509]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3137255, 0.78431374, 0.47058824, 1)
+
+[node name="TitleLabel" type="Label" parent="." unique_id=648166535]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 108.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 64
+text = "Select Save"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=432822462]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer" unique_id=1103503070]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Slot1Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1620348302]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Slot 1 - Empty"
+
+[node name="Slot2Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=960692961]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Slot 2 - Empty"
+
+[node name="Slot3Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=423845818]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Slot 3 - Empty"
+
+[node name="BackButton" type="Button" parent="." unique_id=783546894]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -22.5
+offset_top = -68.0
+offset_right = 22.5
+offset_bottom = -37.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
+text = "Back"
