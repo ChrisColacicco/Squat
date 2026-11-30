@@ -47,7 +47,11 @@ grow_vertical = 2
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Slot1Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=1620348302]
+[node name="Slot1Column" type="VBoxContainer" parent="CenterContainer/HBoxContainer" unique_id=1598818109]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot1Button" type="Button" parent="CenterContainer/HBoxContainer/Slot1Column" unique_id=1620348302]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
@@ -56,7 +60,16 @@ theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 5
 text = "Slot 1 - Empty"
 
-[node name="Slot2Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=960692961]
+[node name="Delete1Button" type="Button" parent="CenterContainer/HBoxContainer/Slot1Column" unique_id=292958494]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Delete"
+
+[node name="Slot2Column" type="VBoxContainer" parent="CenterContainer/HBoxContainer" unique_id=1209961201]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot2Button" type="Button" parent="CenterContainer/HBoxContainer/Slot2Column" unique_id=960692961]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
@@ -65,7 +78,16 @@ theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 5
 text = "Slot 2 - Empty"
 
-[node name="Slot3Button" type="Button" parent="CenterContainer/HBoxContainer" unique_id=423845818]
+[node name="Delete2Button" type="Button" parent="CenterContainer/HBoxContainer/Slot2Column" unique_id=1906439851]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Delete"
+
+[node name="Slot3Column" type="VBoxContainer" parent="CenterContainer/HBoxContainer" unique_id=2140862393]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot3Button" type="Button" parent="CenterContainer/HBoxContainer/Slot3Column" unique_id=423845818]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
@@ -73,6 +95,11 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 5
 text = "Slot 3 - Empty"
+
+[node name="Delete3Button" type="Button" parent="CenterContainer/HBoxContainer/Slot3Column" unique_id=730882060]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Delete"
 
 [node name="BackButton" type="Button" parent="." unique_id=783546894]
 unique_name_in_owner = true
@@ -93,3 +120,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 5
 text = "Back"
+
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="." unique_id=813687260]
+unique_name_in_owner = true
+title = "Delete Save"
+ok_button_text = "Delete"
