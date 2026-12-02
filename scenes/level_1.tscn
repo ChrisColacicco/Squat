@@ -1,3 +1,14 @@
 [gd_scene format=3 uid="uid://ujbxwtdgn7sh"]
 
+[ext_resource type="PackedScene" uid="uid://dai4ydq0v2qp1" path="res://scenes/player.tscn" id="1_014kd"]
+
 [node name="Level1" type="Node2D" unique_id=1722554250]
+
+[node name="Floor" type="ColorRect" parent="." unique_id=181792094]
+custom_minimum_size = Vector2(1600, 1000)
+offset_left = -400.0
+offset_top = -300.0
+offset_right = 1200.0
+offset_bottom = 700.0
+
+[node name="Player" parent="." unique_id=1119786034 instance=ExtResource("1_014kd")]
