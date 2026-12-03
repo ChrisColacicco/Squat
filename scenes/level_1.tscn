@@ -14,6 +14,15 @@ size = Vector2(32, 712)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rus8k"]
 size = Vector2(32, 712)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r6c0r"]
+size = Vector2(128, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_odlsx"]
+size = Vector2(56, 128)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g2mn5"]
+size = Vector2(56, 56)
+
 [node name="Level1" type="Node2D" unique_id=1722554250]
 
 [node name="Floor" type="ColorRect" parent="." unique_id=1469919117]
@@ -48,3 +57,43 @@ position = Vector2(592, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=1959513352]
 shape = SubResource("RectangleShape2D_rus8k")
+
+[node name="Couch" type="StaticBody2D" parent="." unique_id=2109497490]
+position = Vector2(-436, -285)
+
+[node name="ColorRect" type="ColorRect" parent="Couch" unique_id=878895617]
+offset_left = -64.0
+offset_top = -28.0
+offset_right = 64.0
+offset_bottom = 28.0
+color = Color(0.38431373, 0.16470589, 0.05882353, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Couch" unique_id=266629244]
+shape = SubResource("RectangleShape2D_r6c0r")
+
+[node name="Fridge" type="StaticBody2D" parent="." unique_id=231898200]
+position = Vector2(540, -250)
+
+[node name="ColorRect" type="ColorRect" parent="Fridge" unique_id=491938461]
+offset_left = -28.0
+offset_top = -64.0
+offset_right = 28.0
+offset_bottom = 64.0
+color = Color(0.19881096, 0.19881096, 0.19881096, 0.38039216)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Fridge" unique_id=893016588]
+shape = SubResource("RectangleShape2D_odlsx")
+
+[node name="Stove" type="StaticBody2D" parent="." unique_id=1209492607]
+position = Vector2(477, -286)
+
+[node name="ColorRect" type="ColorRect" parent="Stove" unique_id=992165374]
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
+metadata/_edit_use_anchors_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Stove" unique_id=1326292456]
+shape = SubResource("RectangleShape2D_g2mn5")

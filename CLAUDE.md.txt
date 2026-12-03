@@ -1,0 +1,48 @@
+# Squat
+
+A top-down, Stardew-style (but NOT farming) game in Godot 4.7, on Windows.
+Progression is built on key items: unlock doors with keys, show NPCs items they need.
+
+## How to work with me
+- I'm a beginner. Go ONE small step at a time and tell me exactly how to test it.
+- Don't change many things at once. If something breaks, find the cause before changing more.
+- Always say which file or node a change goes in. I've pasted code into the wrong file before.
+- Tell me before renaming or moving files. Ask before big restructures.
+- Keep Git commits small; suggest a commit after each working step.
+
+## Conventions
+- UI nodes use "Access as Unique Name" (%) and scripts reference them with %Name.
+- For physics objects, the Position goes on the StaticBody2D / body only.
+  The CollisionShape2D child stays at (0, 0). ColorRect children are centered
+  on the body (position = -size/2). Use Make Unique on duplicated shapes.
+- Use CollisionShape2D with RectangleShape2D, not CollisionPolygon2D.
+- Player must be the last child in a level so it draws on top.
+- Room size is screen-sized: 1152x648, floor centered on (0,0).
+
+## Structure
+- Autoloads: GameSettings (audio/video settings saved to user://settings.cfg),
+  SaveManager (3 slots as JSON in user://save_slot_N.json, continue_mode flag).
+- Scenes: main_menu, settings_menu, save_slots (with delete + confirm),
+  character_creator (name entry), player, level_1, room_template.
+- Flow: Main menu -> New Game/Continue -> save slots -> character creator -> level_1.
+- Audio buses: Master, Music, SFX.
+
+## Input Map
+move_left/right/up/down, pause (Esc/Start), menu (Tab/Y), confirm (Enter/E/A),
+back (Backspace/B), use_item (Q/X).
+- confirm (E / bottom button) = talk to people and interact with objects in front of you.
+- use_item (Q / left button) = open an items menu to give key items to
+  the person or object you're facing ("target first": face it, press Q, pick the item).
+
+## Current state / next steps
+- Done: menus, settings, save slots, character creator, player movement
+  (CharacterBody2D, Floating mode), room floor and four walls.
+- In progress: placing room objects (couch, fridge, door, stairs, and an NPC named Mack).
+  The couch body position was off from its children; fix this first.
+- Next: an Area2D in front of the player to detect what it's facing, then
+  confirm-to-interact, then the Q items menu with key items.
+- Later: tileset and real art, character sprite picker, portraits and date on save slots.
+
+## Notes
+- Embedded game window can't go fullscreen; run in a separate window to test it.
+- Branch is `main`. GitHub: ChrisColacicco/Squat.
