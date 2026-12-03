@@ -18,3 +18,7 @@ texture = ExtResource("1_3vyb7")
 shape = SubResource("RectangleShape2D_lfxu0")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1320694149]
+limit_left = -575
+limit_top = -324
+limit_right = 577
+limit_bottom = 324
