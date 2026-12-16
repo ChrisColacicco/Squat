@@ -31,12 +31,21 @@ New project, starting fresh. The previous attempts are kept on the
 - UI nodes the script needs use "Access as Unique Name" (%) and are referenced as %Name.
 - main_menu.tscn: start scene. Background (placeholder ColorRect), Title label,
   Buttons VBox with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
-  Only Quit works so far; the others print a message.
+  Settings opens settings_menu; Quit quits; New Game and Continue just print for now.
+- settings_menu.tscn: volume sliders %MasterSlider, %MusicSlider, %SfxSlider (0 to 1),
+  %BackButton returns to main menu. %TestBlip plays on the SFX bus when Main/SFX change.
+- Audio buses (default_bus_layout.tres): Master, Music, SFX. Music and SFX send to Master.
+- Art and sound files go in `assets/` (e.g. assets/audio/).
 
 ## Current state / next steps
-- Done: project created with pixel-art display settings; main menu with 4 buttons.
-- Next: decide what each menu button opens (settings screen, new game flow).
+- Done: project created with pixel-art display settings; main menu with 4 buttons;
+  settings screen with volume sliders.
+- Next: display settings (vsync on/off; window mode: windowed, fullscreen,
+  borderless/windowed fullscreen).
+- Then: save settings to a file so they're remembered after quitting.
 - Later: replace placeholder background with art of the squat house; pixel font.
 
 ## Notes
+- Close Godot before `git pull`. If Godot is open it can rewrite project.godot,
+  and then the pull is blocked ("local changes would be overwritten").
 - Main branch is `main`. GitHub: ChrisColacicco/Squat.

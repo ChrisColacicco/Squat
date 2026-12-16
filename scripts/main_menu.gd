@@ -21,7 +21,7 @@ func _on_continue_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
-	print("Settings pressed (not built yet)")
+	get_tree().change_scene_to_file("res://scenes/settings_menu.tscn")
 
 
 func _on_quit_pressed() -> void:
