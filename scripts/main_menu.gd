@@ -8,6 +8,9 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(_on_settings_pressed)
 	%QuitButton.pressed.connect(_on_quit_pressed)
 
+	# Nothing to continue if there are no saves.
+	%ContinueButton.disabled = not SaveManager.has_any_save()
+
 	# Highlight New Game so the menu works with keyboard or controller right away.
 	%NewGameButton.grab_focus()
 

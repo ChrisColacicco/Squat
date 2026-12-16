@@ -32,6 +32,7 @@ New project, starting fresh. The previous attempts are kept on the
 - main_menu.tscn: start scene. Background (placeholder ColorRect), Title label at top,
   Buttons HBox (row along the bottom, each button 120 px wide) with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
   New Game / Continue set SaveSlotsMenu.mode, then open save_slots_menu. Settings opens settings_menu.
+  Continue is disabled when SaveManager.has_any_save() is false.
 - settings_menu.tscn: volume sliders %MasterSlider, %MusicSlider, %SfxSlider (0 to 1),
   %VsyncCheck (on/off), %WindowModeOption (0 Windowed, 1 Fullscreen = exclusive,
   2 Windowed Fullscreen = borderless), %BackButton returns to main menu.
@@ -47,6 +48,8 @@ New project, starting fresh. The previous attempts are kept on the
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
   %Title, three save_slot.tscn cards %Slot1-3 in a row along the bottom, %BackButton.
   New Game + empty slot -> character_creator (sets CharacterCreator.target_slot);
+  New Game + filled slot -> ConfirmPopup "Overwrite" first. The old save is only replaced when
+  Start is pressed in the creator (Back keeps it).
   Continue disables empty slots and sets current_slot.
   Copy: var copy_source (0 = not copying). Copy button -> title "Copy Slot N to...", Back becomes
   Cancel, every slot but the source is pickable, Copy/Delete are off. Empty target copies at once;
@@ -89,9 +92,9 @@ New project, starting fresh. The previous attempts are kept on the
   Delete a slot with confirmation;
   layered character parts + CharacterPreview on the slot cards;
   character creator (name, skin, hair, shirt, pants, Random);
-  Copy a slot (pick target, confirm before overwriting).
-- Next: New Game on a filled slot warns before overwriting; Continue greyed out on main
-  menu when there are no saves.
+  Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
+  Continue greyed out when there are no saves.
+- Next: (choose: start of the game world / first day, or main menu background art / logo.)
 - Later: Start in the creator should begin the first day (needs a game world).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.

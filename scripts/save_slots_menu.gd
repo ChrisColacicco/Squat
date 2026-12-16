@@ -55,13 +55,33 @@ func _on_slot_selected(slot: int) -> void:
 		_copy_to(slot)
 	elif mode == Mode.NEW_GAME:
 		if SaveManager.slot_exists(slot):
-			print("Slot %d already has a save. (Overwrite warning comes in a later step.)" % slot)
-			return
-		CharacterCreator.target_slot = slot
-		get_tree().change_scene_to_file("res://scenes/character_creator.tscn")
+			_confirm_new_game_over(slot)
+		else:
+			_open_creator(slot)
 	else:
 		SaveManager.current_slot = slot
 		print("Continue: would load slot %d (the game itself isn't built yet)" % slot)
+
+
+# --- New Game ---
+
+## New Game on a filled slot: check before replacing that save.
+## (The old save is only replaced when Start is pressed in the creator,
+## so backing out of the creator keeps it.)
+func _confirm_new_game_over(slot: int) -> void:
+	var who: String = SaveManager.load_slot(slot).get("player_name", "This save")
+	%ConfirmPopup.ask(
+		"Overwrite Slot %d?\n\n%s gets kicked out when your new character moves in." % [slot, who],
+		_open_creator.bind(slot), "Overwrite", "Cancel")
+	await %ConfirmPopup.closed
+	# If they said Cancel we're still here, so put the highlight back on that slot.
+	if is_inside_tree():
+		slots[slot - 1].get_slot_button().grab_focus()
+
+
+func _open_creator(slot: int) -> void:
+	CharacterCreator.target_slot = slot
+	get_tree().change_scene_to_file("res://scenes/character_creator.tscn")
 
 
 # --- Copy ---
