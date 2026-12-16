@@ -1,7 +1,8 @@
 class_name CutscenePlayer
 extends Control
 ## Plays a cutscene: a series of full-screen pictures ("shots"), each with
-## lines of text that type out in a box at the bottom.
+## lines of text that type out in a box at the bottom. Lines where someone
+## talks show their 64x64 portrait on the left of the box.
 ##   Enter / Space / click: finish the line, or go to the next one.
 ##   Esc: asks if you want to skip the rest.
 ##
@@ -96,10 +97,33 @@ func _show_shot() -> void:
 	_busy = false
 
 
+## A line is either plain text (narration, no portrait), or
+## {"speaker": "lawyer", "text": "..."} for someone talking, which shows
+## assets/portraits/lawyer.png next to the text.
 func _show_line() -> void:
-	%Text.text = String(shots[_shot].lines[_line]).format({"name": _player_name})
+	var line = shots[_shot].lines[_line]
+	var text := ""
+	var speaker := ""
+	if line is Dictionary:
+		text = line.get("text", "")
+		speaker = line.get("speaker", "")
+	else:
+		text = str(line)
+	%Text.text = text.format({"name": _player_name})
 	%Text.visible_characters = 0
 	_typed = 0.0
+	_show_portrait(speaker)
+
+
+func _show_portrait(speaker: String) -> void:
+	var path := "res://assets/portraits/%s.png" % speaker
+	if speaker != "" and ResourceLoader.exists(path):
+		%Portrait.texture = load(path)
+		%Portrait.show()
+	else:
+		if speaker != "":
+			push_warning("No portrait for speaker '%s' (expected %s)" % [speaker, path])
+		%Portrait.hide()
 
 
 func _fade_to(alpha: float) -> void:

@@ -4,6 +4,10 @@ extends RefCounted
 ## Edit the lines freely. Each shot is one picture plus the lines shown over it.
 ##   "image": a 640x360 picture in assets/cutscenes/intro/
 ##   "lines": shown one at a time; the player presses a button to go on.
+## A line is either:
+##   "Plain text"                                  narration, no portrait
+##   {"speaker": "lawyer", "text": "Hello."}       someone talking, shows their
+##                                                 portrait: assets/portraits/lawyer.png
 ## {name} is replaced with the player's name.
 
 const SHOTS := [
@@ -19,9 +23,9 @@ const SHOTS := [
 		"image": "res://assets/cutscenes/intro/letter.png",
 		"lines": [
 			"A letter lands on your desk. Real paper. Nobody sends real paper.",
-			"\"Dear {name}, we regret to inform you that your uncle, Ian, has passed away.\"",
-			"\"In his will, Ian left you his house at 13 Gutter Lane, in the town of Suffering.\"",
-			"\"He also asked us to pass on a note. It reads: DON'T LET THE SUITS HAVE IT.\"",
+			{"speaker": "lawyer", "text": "Dear {name}, we regret to inform you that your uncle, Ian, has passed away."},
+			{"speaker": "lawyer", "text": "In his will, Ian left you his house at 13 Gutter Lane, in the town of Suffering."},
+			{"speaker": "lawyer", "text": "He also asked us to pass on a note. It reads: DON'T LET THE SUITS HAVE IT."},
 		],
 	},
 	{
@@ -29,7 +33,8 @@ const SHOTS := [
 		"lines": [
 			"You look at the spreadsheet. You look at the letter.",
 			"You quit.",
-			"Your manager says something about \"synergy\". You don't hear it.",
+			{"speaker": "manager", "text": "Quitting? Ha! Okay, but let's circle back on that. Synergy is a team sport!"},
+			"Your manager says more things about synergy. You don't hear them.",
 		],
 	},
 	{
