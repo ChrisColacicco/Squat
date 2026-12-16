@@ -36,18 +36,24 @@ New project, starting fresh. The previous attempts are kept on the
   %VsyncCheck (on/off), %WindowModeOption (0 Windowed, 1 Fullscreen = exclusive,
   2 Windowed Fullscreen = borderless), %BackButton returns to main menu.
   %TestBlip plays on the SFX bus when Main/SFX change. %FpsLabel is temporary (for testing VSync).
+- Autoload GameSettings (scripts/game_settings.gd): holds master/music/sfx volume, vsync,
+  window_mode (enum WindowMode, same order as the dropdown). Loads + applies on startup;
+  set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
+  settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Audio buses (default_bus_layout.tres): Master, Music, SFX. Music and SFX send to Master.
 - Art and sound files go in `assets/` (e.g. assets/audio/).
 
 ## Current state / next steps
 - Done: project created with pixel-art display settings; main menu with 4 buttons;
-  settings screen with volume sliders, VSync and window mode.
-- Next: save settings to a file so they're remembered after quitting.
+  settings screen with volume sliders, VSync and window mode, saved to a file.
+- Next: (choose: New Game flow, or a pixel font / menu look.)
 - Later: replace placeholder background with art of the squat house; pixel font.
 
 ## Notes
 - Fullscreen can't be tested in the game window embedded in the editor;
   turn off embedding (Game tab) or run the game in its own window.
+- Settings file on Windows: %APPDATA%\Godot\app_userdata\SQUAT\settings.cfg
+  (delete it to reset settings to defaults).
 - Close Godot before `git pull`. If Godot is open it can rewrite project.godot,
   and then the pull is blocked ("local changes would be overwritten").
 - Main branch is `main`. GitHub: ChrisColacicco/Squat.
