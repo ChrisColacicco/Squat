@@ -13,11 +13,13 @@ func _ready() -> void:
 
 
 func _on_new_game_pressed() -> void:
-	print("New Game pressed (not built yet)")
+	SaveSlotsMenu.mode = SaveSlotsMenu.Mode.NEW_GAME
+	get_tree().change_scene_to_file("res://scenes/save_slots_menu.tscn")
 
 
 func _on_continue_pressed() -> void:
-	print("Continue pressed (not built yet)")
+	SaveSlotsMenu.mode = SaveSlotsMenu.Mode.CONTINUE
+	get_tree().change_scene_to_file("res://scenes/save_slots_menu.tscn")
 
 
 func _on_settings_pressed() -> void:

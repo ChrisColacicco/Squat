@@ -1,0 +1,39 @@
+class_name SaveSlot
+extends VBoxContainer
+## One save slot card: shows the character sprite, name and date,
+## with Copy and Delete buttons underneath.
+## Used 3 times in save_slots_menu.tscn.
+
+signal selected(slot: int)
+signal copy_pressed(slot: int)
+signal delete_pressed(slot: int)
+
+## Which slot this card shows (1 to 3). Set in the Inspector.
+@export var slot := 1
+
+const EMPTY_COLOR := Color("6e6476")  # grey from the palette
+
+
+func _ready() -> void:
+	%SlotButton.pressed.connect(func(): selected.emit(slot))
+	%CopyButton.pressed.connect(func(): copy_pressed.emit(slot))
+	%DeleteButton.pressed.connect(func(): delete_pressed.emit(slot))
+	%SlotLabel.text = "Slot %d" % slot
+
+
+## Fill the card from save data. An empty Dictionary means the slot is empty.
+func show_save(data: Dictionary) -> void:
+	if data.is_empty():
+		%Portrait.texture = null
+		%NameLabel.text = "Empty"
+		%NameLabel.add_theme_color_override("font_color", EMPTY_COLOR)
+		%DateLabel.text = ""
+	else:
+		%Portrait.texture = SaveManager.get_sprite(data.get("sprite", ""))
+		%NameLabel.text = str(data.get("player_name", "???"))
+		%NameLabel.remove_theme_color_override("font_color")
+		%DateLabel.text = SaveManager.format_date(int(data.get("day", 1)))
+
+
+func get_slot_button() -> Button:
+	return %SlotButton

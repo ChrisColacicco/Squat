@@ -31,7 +31,7 @@ New project, starting fresh. The previous attempts are kept on the
 - UI nodes the script needs use "Access as Unique Name" (%) and are referenced as %Name.
 - main_menu.tscn: start scene. Background (placeholder ColorRect), Title label at top,
   Buttons HBox (row along the bottom, each button 120 px wide) with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
-  Settings opens settings_menu; Quit quits; New Game and Continue just print for now.
+  New Game / Continue set SaveSlotsMenu.mode, then open save_slots_menu. Settings opens settings_menu.
 - settings_menu.tscn: volume sliders %MasterSlider, %MusicSlider, %SfxSlider (0 to 1),
   %VsyncCheck (on/off), %WindowModeOption (0 Windowed, 1 Fullscreen = exclusive,
   2 Windowed Fullscreen = borderless), %BackButton returns to main menu.
@@ -40,6 +40,18 @@ New project, starting fresh. The previous attempts are kept on the
   window_mode (enum WindowMode, same order as the dropdown). Loads + applies on startup;
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
+- Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
+  (keys: version, player_name, day, sprite). load_slot(n) returns {} if empty, save_slot(n, data),
+  slot_exists(n), has_any_save(), current_slot. format_date(day) -> Persona style "Mon 4/12";
+  day 1 = START_DATE (Thu Apr 1). get_sprite(name) loads assets/characters/<name>.png.
+  create_test_save(n) is TEMPORARY until there's a character creator.
+- save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
+  %Title, three save_slot.tscn cards %Slot1-3 in a row along the bottom, %BackButton.
+  New Game + empty slot -> test save; Continue disables empty slots and sets current_slot.
+- save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait sprite
+  shown 2x, %SlotLabel, %NameLabel, %DateLabel), %CopyButton, %DeleteButton (disabled for now).
+  Signals: selected, copy_pressed, delete_pressed. show_save(data) fills it.
+- Characters: sprites in assets/characters/ (placeholder_player.png, 16x32).
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -53,8 +65,13 @@ New project, starting fresh. The previous attempts are kept on the
 ## Current state / next steps
 - Done: project created with pixel-art display settings; main menu with 4 buttons;
   settings screen with volume sliders, VSync and window mode, saved to a file;
-  shared pixel theme + Press Start 2P font; main menu buttons in a row along the bottom.
-- Next: (choose: New Game flow, or placeholder background art / logo.)
+  shared pixel theme + Press Start 2P font; main menu buttons in a row along the bottom;
+  save slot screen (New Game / Continue) with name, date, sprite.
+- Next: Delete a slot (with "are you sure?" confirmation).
+- Then: Copy (press Copy, then pick target slot; confirm before overwriting).
+- Then: New Game on a filled slot warns before overwriting; Continue greyed out on main
+  menu when there are no saves.
+- Later: character creator (replaces create_test_save), placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 
 ## Notes
@@ -62,6 +79,8 @@ New project, starting fresh. The previous attempts are kept on the
   turn off embedding (Game tab) or run the game in its own window.
 - Settings file on Windows: %APPDATA%\Godot\app_userdata\SQUAT\settings.cfg
   (delete it to reset settings to defaults).
+- Save files: same folder as settings.cfg (save_slot_1.json etc.). Delete them to clear saves.
+- After each commit, `git push` so Claude starts from the latest files (avoids merge conflicts).
 - Close Godot before `git pull`. If Godot is open it can rewrite project.godot,
   and then the pull is blocked ("local changes would be overwritten").
 - Main branch is `main`. GitHub: ChrisColacicco/Squat.
