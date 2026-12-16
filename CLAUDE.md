@@ -57,8 +57,20 @@ New project, starting fresh. The previous attempts are kept on the
 - character_creator.tscn (class CharacterCreator): static var target_slot. %NameEdit (max 12 chars),
   rows with %SkinLeft/%SkinValue/%SkinRight (same for Hair, Shirt, Pants), big %Preview (64x128, 4x)
   in a PanelContainer, bottom row %BackButton %RandomButton %StartButton. Start is disabled until
-  there's a name; saves {player_name, day: 1, appearance} to the slot, then (TEMPORARY, no game
-  world yet) returns to the slot screen.
+  there's a name; saves {player_name, day: 1, appearance} to the slot, then plays the intro cutscene
+  (TEMPORARY: afterwards it returns to the slot screen, until there's a game world).
+- cutscene_player.tscn (class CutscenePlayer): plays a list of shots. Start one with
+  CutscenePlayer.play(get_tree(), SHOTS, "res://scenes/next.tscn"). %Picture (640x360 image),
+  %TextBox at the bottom with %Text (types out at LETTERS_PER_SECOND) and blinking %NextArrow,
+  %Fade (black overlay for fades), %ConfirmPopup for "Skip the intro?".
+  Enter/Space/click: finish line, then next line/shot. Esc: skip (asks first).
+- Cutscene scripts are data files: IntroCutscene (scripts/intro_cutscene.gd) has const SHOTS =
+  [{image, lines}]. {name} in a line = the player's name. Pictures in assets/cutscenes/intro/
+  (placeholders drawn by tools/draw_intro_placeholders.py; keep key art out of the bottom ~96 px,
+  which the text box covers).
+- Story so far: you work a boring corporate job (Synergex Solutions); a letter from lawyers
+  Grim & Grimmer says Uncle Ian died and left you his house at 13 Gutter Lane in the town of
+  Suffering (pop. 2,113). Ian's note: "Don't let the suits have it." You quit and drive there.
 - save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait, a
   CharacterPreview at 32x64, %SlotLabel, %NameLabel, %DateLabel), %CopyButton, %DeleteButton.
   The slot screen turns Copy/Delete on/off with set_actions_enabled() (only on filled slots).
@@ -93,9 +105,9 @@ New project, starting fresh. The previous attempts are kept on the
   layered character parts + CharacterPreview on the slot cards;
   character creator (name, skin, hair, shirt, pants, Random);
   Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
-  Continue greyed out when there are no saves.
-- Next: (choose: start of the game world / first day, or main menu background art / logo.)
-- Later: Start in the creator should begin the first day (needs a game world).
+  Continue greyed out when there are no saves; intro cutscene after the character creator.
+- Next: (choose: the game world / arriving at Ian's house, or main menu background art / logo.)
+- Later: after the intro, start the first day (needs a game world).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 

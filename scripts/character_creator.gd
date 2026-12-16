@@ -79,10 +79,10 @@ func _on_start_pressed() -> void:
 		"appearance": appearance,
 	})
 	SaveManager.current_slot = target_slot
-	# TEMPORARY: there's no game world yet, so go back to the slot screen
-	# to show the new save. Later this will start the first day.
 	print("New game started in slot %d" % target_slot)
-	get_tree().change_scene_to_file("res://scenes/save_slots_menu.tscn")
+	# Play the intro. TEMPORARY: there's no game world yet, so afterwards
+	# it goes back to the slot screen. Later it will start the first day.
+	CutscenePlayer.play(get_tree(), IntroCutscene.SHOTS, "res://scenes/save_slots_menu.tscn")
 
 
 func _on_back_pressed() -> void:
