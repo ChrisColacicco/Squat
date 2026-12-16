@@ -27,11 +27,16 @@ New project, starting fresh. The previous attempts are kept on the
   so art stays crisp. Don't turn on filtering on individual sprites.
 
 ## Structure
-- (Scenes, scripts, autoloads as they're added.)
+- Scenes go in `scenes/`, scripts in `scripts/` (same name, e.g. main_menu.tscn + main_menu.gd).
+- UI nodes the script needs use "Access as Unique Name" (%) and are referenced as %Name.
+- main_menu.tscn: start scene. Background (placeholder ColorRect), Title label,
+  Buttons VBox with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
+  Only Quit works so far; the others print a message.
 
 ## Current state / next steps
-- Done: project created with pixel-art display settings.
-- Next: (first step.)
+- Done: project created with pixel-art display settings; main menu with 4 buttons.
+- Next: decide what each menu button opens (settings screen, new game flow).
+- Later: replace placeholder background with art of the squat house; pixel font.
 
 ## Notes
 - Main branch is `main`. GitHub: ChrisColacicco/Squat.

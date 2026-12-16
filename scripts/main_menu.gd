@@ -1,0 +1,28 @@
+extends Control
+## Main menu: the first screen the player sees.
+
+
+func _ready() -> void:
+	%NewGameButton.pressed.connect(_on_new_game_pressed)
+	%ContinueButton.pressed.connect(_on_continue_pressed)
+	%SettingsButton.pressed.connect(_on_settings_pressed)
+	%QuitButton.pressed.connect(_on_quit_pressed)
+
+	# Highlight New Game so the menu works with keyboard or controller right away.
+	%NewGameButton.grab_focus()
+
+
+func _on_new_game_pressed() -> void:
+	print("New Game pressed (not built yet)")
+
+
+func _on_continue_pressed() -> void:
+	print("Continue pressed (not built yet)")
+
+
+func _on_settings_pressed() -> void:
+	print("Settings pressed (not built yet)")
+
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()
