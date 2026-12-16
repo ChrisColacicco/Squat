@@ -36,9 +36,8 @@ func _on_slot_selected(slot: int) -> void:
 		if SaveManager.slot_exists(slot):
 			print("Slot %d already has a save. (Overwrite warning comes in a later step.)" % slot)
 			return
-		# TEMPORARY until there's a character creator: make a test save.
-		SaveManager.create_test_save(slot)
-		refresh()
+		CharacterCreator.target_slot = slot
+		get_tree().change_scene_to_file("res://scenes/character_creator.tscn")
 	else:
 		SaveManager.current_slot = slot
 		print("Continue: would load slot %d (the game itself isn't built yet)" % slot)

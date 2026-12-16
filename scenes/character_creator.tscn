@@ -1,0 +1,215 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/character_creator.gd" id="1_creator"]
+[ext_resource type="PackedScene" path="res://scenes/character_preview.tscn" id="2_preview"]
+
+[node name="CharacterCreator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_creator")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17, 0.13, 0.2, 1)
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 64.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 16
+text = "Who are you?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Main" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -90.0
+offset_right = 250.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="PreviewBox" type="PanelContainer" parent="Main"]
+custom_minimum_size = Vector2(128, 160)
+layout_mode = 2
+
+[node name="Preview" parent="Main/PreviewBox" instance=ExtResource("2_preview")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Options" type="VBoxContainer" parent="Main"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="NameRow" type="HBoxContainer" parent="Main/Options"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Main/Options/NameRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Name"
+
+[node name="NameEdit" type="LineEdit" parent="Main/Options/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(192, 0)
+layout_mode = 2
+placeholder_text = "Your name"
+max_length = 12
+
+[node name="Grid" type="GridContainer" parent="Main/Options"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="SkinLabel" type="Label" parent="Main/Options/Grid"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Skin"
+
+[node name="SkinLeft" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "<"
+
+[node name="SkinValue" type="Label" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SkinRight" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = ">"
+
+[node name="HairLabel" type="Label" parent="Main/Options/Grid"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Hair"
+
+[node name="HairLeft" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "<"
+
+[node name="HairValue" type="Label" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="HairRight" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = ">"
+
+[node name="ShirtLabel" type="Label" parent="Main/Options/Grid"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Shirt"
+
+[node name="ShirtLeft" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "<"
+
+[node name="ShirtValue" type="Label" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="ShirtRight" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = ">"
+
+[node name="PantsLabel" type="Label" parent="Main/Options/Grid"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Pants"
+
+[node name="PantsLeft" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "<"
+
+[node name="PantsValue" type="Label" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="PantsRight" type="Button" parent="Main/Options/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = ">"
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -192.0
+offset_top = -44.0
+offset_right = 192.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Back"
+
+[node name="RandomButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Random"
+
+[node name="StartButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Start"

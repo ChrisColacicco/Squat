@@ -64,16 +64,6 @@ func delete_slot(slot: int) -> void:
 	print("Deleted slot ", slot)
 
 
-## TEMPORARY: makes a pretend save so the slot screen has something to show,
-## until there's a character creator.
-func create_test_save(slot: int) -> void:
-	save_slot(slot, {
-		"player_name": "Test Punk %d" % slot,
-		"day": 1 + (slot - 1) * 10,
-		"appearance": CharacterParts.random_appearance(),
-	})
-
-
 ## Turns a day number into a Persona-style date, e.g. day 12 -> "Mon 4/12".
 func format_date(day: int) -> String:
 	var start := Time.get_unix_time_from_datetime_dict(START_DATE)
