@@ -41,21 +41,28 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, sprite). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), current_slot. format_date(day) -> Persona style "Mon 4/12";
-  day 1 = START_DATE (Thu Apr 1). get_sprite(name) loads assets/characters/<name>.png.
-  create_test_save(n) is TEMPORARY until there's a character creator.
+  day 1 = START_DATE (Thu Apr 1).
+  create_test_save(n) is TEMPORARY (random appearance) until there's a character creator.
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
   %Title, three save_slot.tscn cards %Slot1-3 in a row along the bottom, %BackButton.
   New Game + empty slot -> test save; Continue disables empty slots and sets current_slot.
-- save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait sprite
-  shown 2x, %SlotLabel, %NameLabel, %DateLabel), %CopyButton (disabled for now), %DeleteButton
+- save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait, a
+  CharacterPreview at 32x64, %SlotLabel, %NameLabel, %DateLabel), %CopyButton (disabled for now), %DeleteButton
   (enabled on filled slots; asks with ConfirmPopup, then SaveManager.delete_slot).
   Signals: selected, copy_pressed, delete_pressed. show_save(data) fills it.
 - confirm_popup.tscn (class ConfirmPopup): reusable "are you sure?" overlay. Add it as the last
   child of a screen (hidden), then call %ConfirmPopup.ask(message, on_yes_callable, yes_text, no_text).
   Starts focused on No; Esc = No; emits `closed` either way. Panel look = PanelContainer in theme.
-- Characters: sprites in assets/characters/ (placeholder_player.png, 16x32).
+- Characters are stacked 16x32 layers in assets/characters/: body/skin.png (white, tinted with
+  the skin colour), body/face.png (outline + eyes), pants/, shirts/, hair/. Draw order:
+  skin, face, pants, shirt, hair. Placeholder art is drawn by tools/draw_character_parts.py.
+- CharacterParts (scripts/character_parts.gd, static): SKIN_TONES, HAIR, SHIRTS, PANTS option
+  lists, DEFAULT, texture(folder, id), complete(), random_appearance(), display_name(id).
+  To add an option: add the PNG and its id to the list.
+- character_preview.tscn (class CharacterPreview): Control with TextureRects %Skin %Face %Pants
+  %Shirt %Hair. set_appearance(dict). Size it in multiples of 16x32.
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -71,8 +78,9 @@ New project, starting fresh. The previous attempts are kept on the
   settings screen with volume sliders, VSync and window mode, saved to a file;
   shared pixel theme + Press Start 2P font; main menu buttons in a row along the bottom;
   save slot screen (New Game / Continue) with name, date, sprite;
-  Delete a slot with confirmation.
-- Next: character creator (replaces create_test_save).
+  Delete a slot with confirmation;
+  layered character parts + CharacterPreview on the slot cards.
+- Next: character creator screen (name, skin, hair, shirt, pants; replaces create_test_save).
 - Then: Copy (press Copy, then pick target slot; confirm before overwriting).
 - Then: New Game on a filled slot warns before overwriting; Continue greyed out on main
   menu when there are no saves.

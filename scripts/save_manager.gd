@@ -70,7 +70,7 @@ func create_test_save(slot: int) -> void:
 	save_slot(slot, {
 		"player_name": "Test Punk %d" % slot,
 		"day": 1 + (slot - 1) * 10,
-		"sprite": "placeholder_player",
+		"appearance": CharacterParts.random_appearance(),
 	})
 
 
@@ -79,11 +79,3 @@ func format_date(day: int) -> String:
 	var start := Time.get_unix_time_from_datetime_dict(START_DATE)
 	var date := Time.get_datetime_dict_from_unix_time(start + (day - 1) * 86400)
 	return "%s %d/%d" % [WEEKDAYS[date.weekday], date.month, date.day]
-
-
-## Character sprites live in assets/characters/<name>.png
-func get_sprite(sprite_name: String) -> Texture2D:
-	var path := "res://assets/characters/%s.png" % sprite_name
-	if ResourceLoader.exists(path):
-		return load(path)
-	return null
