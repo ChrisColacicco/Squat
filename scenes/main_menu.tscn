@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://0cveutsudhf5"]
 
-[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://d2vvgpnivi5xl" path="res://scripts/main_menu.gd" id="1_menu"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1421941677]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=29975119]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.17, 0.13, 0.2, 1)
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1643292183]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -32,7 +32,7 @@ text = "SQUAT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="."]
+[node name="Buttons" type="VBoxContainer" parent="." unique_id=1873790446]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -47,22 +47,22 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 6
 
-[node name="NewGameButton" type="Button" parent="Buttons"]
+[node name="NewGameButton" type="Button" parent="Buttons" unique_id=1783898403]
 unique_name_in_owner = true
 layout_mode = 2
 text = "New Game"
 
-[node name="ContinueButton" type="Button" parent="Buttons"]
+[node name="ContinueButton" type="Button" parent="Buttons" unique_id=538776638]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Continue"
 
-[node name="SettingsButton" type="Button" parent="Buttons"]
+[node name="SettingsButton" type="Button" parent="Buttons" unique_id=890674556]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Settings"
 
-[node name="QuitButton" type="Button" parent="Buttons"]
+[node name="QuitButton" type="Button" parent="Buttons" unique_id=542780597]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"
