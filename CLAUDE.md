@@ -29,8 +29,8 @@ New project, starting fresh. The previous attempts are kept on the
 ## Structure
 - Scenes go in `scenes/`, scripts in `scripts/` (same name, e.g. main_menu.tscn + main_menu.gd).
 - UI nodes the script needs use "Access as Unique Name" (%) and are referenced as %Name.
-- main_menu.tscn: start scene. Background (placeholder ColorRect), Title label,
-  Buttons VBox with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
+- main_menu.tscn: start scene. Background (placeholder ColorRect), Title label at top,
+  Buttons HBox (row along the bottom, each button 120 px wide) with %NewGameButton, %ContinueButton, %SettingsButton, %QuitButton.
   Settings opens settings_menu; Quit quits; New Game and Continue just print for now.
 - settings_menu.tscn: volume sliders %MasterSlider, %MusicSlider, %SfxSlider (0 to 1),
   %VsyncCheck (on/off), %WindowModeOption (0 Windowed, 1 Fullscreen = exclusive,
@@ -53,8 +53,8 @@ New project, starting fresh. The previous attempts are kept on the
 ## Current state / next steps
 - Done: project created with pixel-art display settings; main menu with 4 buttons;
   settings screen with volume sliders, VSync and window mode, saved to a file;
-  shared pixel theme + Press Start 2P font.
-- Next: main menu buttons in a row along the bottom, so logo/background art is visible.
+  shared pixel theme + Press Start 2P font; main menu buttons in a row along the bottom.
+- Next: (choose: New Game flow, or placeholder background art / logo.)
 - Later: replace placeholder background with art of the squat house.
 
 ## Notes
