@@ -12,7 +12,7 @@ var appearance := CharacterParts.DEFAULT.duplicate()
 
 
 func _ready() -> void:
-	%Title.text = "Who are you? (Slot %d)" % target_slot
+	%Title.text = "Your name, please. (Slot %d)" % target_slot
 
 	# Each row has a < and > button that flips through that part's options.
 	for part: String in ["skin", "hair", "shirt", "pants"]:
