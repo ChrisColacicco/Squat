@@ -14,18 +14,21 @@ const SHOTS := [
 	{
 		"image": "res://assets/cutscenes/intro/office.png",
 		"lines": [
-			"Synergex Solutions. Floor 14. Cubicle 14-B.",
-			"You have been looking at the same spreadsheet for six hours.",
-			"It is 9:14 AM.",
+			"The year is 202X.",
+			"You've been working a soul crushing job at MetalliCorp for a few years now.",
+			"It pays the bills but you feel like your soul is being squeezed in a juicer.",
+			"You try to remember the last time you were happy...
+			You reminisce about the summers you used to spend in SUFFERING working at your uncle Ian's record label.",
+			""
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/letter.png",
 		"lines": [
-			"A letter lands on your desk. Real paper. Nobody sends real paper.",
-			{"speaker": "lawyer", "text": "Dear {name}, we regret to inform you that your uncle, Ian, has passed away."},
-			{"speaker": "lawyer", "text": "In his will, Ian left you his house at 13 Gutter Lane, in the town of Suffering."},
-			{"speaker": "lawyer", "text": "He also asked us to pass on a note. It reads: DON'T LET THE SUITS HAVE IT."},
+			"One day a letter arrives on your desk. It's from your uncle Ian.",
+			{"speaker": "Uncle Ian", "text": "Hey {name}, if you're reading this it means I've bit the dust... Gone to the great gig in the sky."},
+			{"speaker": "Uncle Ian", "text": ""},
+			{"speaker": "Uncle Ian", "text": "He also asked us to pass on a note. It reads: DON'T LET THE SUITS HAVE IT."},
 		],
 	},
 	{
