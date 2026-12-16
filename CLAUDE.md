@@ -40,14 +40,22 @@ New project, starting fresh. The previous attempts are kept on the
   window_mode (enum WindowMode, same order as the dropdown). Loads + applies on startup;
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
+- Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
+  Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
+  (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
+  Use font sizes in multiples of 8 only (8 body, 16 headings, 32 title).
+  Palette: background #2B2133, panel #1A1420, cream #E8E0D0 (text/borders),
+  red #D64848 (focus/hover/selected), grey #6E6476 (disabled).
+  Pixel icons (slider grabber, toggle, dropdown arrow, radio) in assets/ui/*.png.
 - Audio buses (default_bus_layout.tres): Master, Music, SFX. Music and SFX send to Master.
 - Art and sound files go in `assets/` (e.g. assets/audio/).
 
 ## Current state / next steps
 - Done: project created with pixel-art display settings; main menu with 4 buttons;
-  settings screen with volume sliders, VSync and window mode, saved to a file.
-- Next: (choose: New Game flow, or a pixel font / menu look.)
-- Later: replace placeholder background with art of the squat house; pixel font.
+  settings screen with volume sliders, VSync and window mode, saved to a file;
+  shared pixel theme + Press Start 2P font.
+- Next: main menu buttons in a row along the bottom, so logo/background art is visible.
+- Later: replace placeholder background with art of the squat house.
 
 ## Notes
 - Fullscreen can't be tested in the game window embedded in the editor;
