@@ -64,6 +64,16 @@ func delete_slot(slot: int) -> void:
 	print("Deleted slot ", slot)
 
 
+## Copies everything in one slot into another (replacing whatever was there).
+func copy_slot(from_slot: int, to_slot: int) -> void:
+	var data := load_slot(from_slot)
+	if data.is_empty():
+		push_error("Can't copy slot %d, it's empty." % from_slot)
+		return
+	save_slot(to_slot, data)
+	print("Copied slot ", from_slot, " to slot ", to_slot)
+
+
 ## Turns a day number into a Persona-style date, e.g. day 12 -> "Mon 4/12".
 func format_date(day: int) -> String:
 	var start := Time.get_unix_time_from_datetime_dict(START_DATE)

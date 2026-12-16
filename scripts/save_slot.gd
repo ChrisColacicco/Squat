@@ -28,18 +28,26 @@ func show_save(data: Dictionary) -> void:
 		%NameLabel.text = "Empty"
 		%NameLabel.add_theme_color_override("font_color", EMPTY_COLOR)
 		%DateLabel.text = ""
-		%DeleteButton.disabled = true
 	else:
 		%Portrait.modulate.a = 1.0
 		%Portrait.set_appearance(data.get("appearance", {}))
 		%NameLabel.text = str(data.get("player_name", "???"))
 		%NameLabel.remove_theme_color_override("font_color")
 		%DateLabel.text = SaveManager.format_date(int(data.get("day", 1)))
-		%DeleteButton.disabled = false
+
+
+## Turns the Copy and Delete buttons on or off together.
+func set_actions_enabled(enabled: bool) -> void:
+	%CopyButton.disabled = not enabled
+	%DeleteButton.disabled = not enabled
 
 
 func get_slot_button() -> Button:
 	return %SlotButton
+
+
+func get_copy_button() -> Button:
+	return %CopyButton
 
 
 func get_delete_button() -> Button:

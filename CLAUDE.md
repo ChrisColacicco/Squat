@@ -42,20 +42,23 @@ New project, starting fresh. The previous attempts are kept on the
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
   (keys: version, player_name, day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
-  slot_exists(n), has_any_save(), current_slot. format_date(day) -> Persona style "Mon 4/12";
+  slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
   %Title, three save_slot.tscn cards %Slot1-3 in a row along the bottom, %BackButton.
   New Game + empty slot -> character_creator (sets CharacterCreator.target_slot);
   Continue disables empty slots and sets current_slot.
+  Copy: var copy_source (0 = not copying). Copy button -> title "Copy Slot N to...", Back becomes
+  Cancel, every slot but the source is pickable, Copy/Delete are off. Empty target copies at once;
+  filled target asks with ConfirmPopup ("Overwrite"). Cancel/Esc leaves copy mode.
 - character_creator.tscn (class CharacterCreator): static var target_slot. %NameEdit (max 12 chars),
   rows with %SkinLeft/%SkinValue/%SkinRight (same for Hair, Shirt, Pants), big %Preview (64x128, 4x)
   in a PanelContainer, bottom row %BackButton %RandomButton %StartButton. Start is disabled until
   there's a name; saves {player_name, day: 1, appearance} to the slot, then (TEMPORARY, no game
   world yet) returns to the slot screen.
 - save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait, a
-  CharacterPreview at 32x64, %SlotLabel, %NameLabel, %DateLabel), %CopyButton (disabled for now), %DeleteButton
-  (enabled on filled slots; asks with ConfirmPopup, then SaveManager.delete_slot).
+  CharacterPreview at 32x64, %SlotLabel, %NameLabel, %DateLabel), %CopyButton, %DeleteButton.
+  The slot screen turns Copy/Delete on/off with set_actions_enabled() (only on filled slots).
   Signals: selected, copy_pressed, delete_pressed. show_save(data) fills it.
 - confirm_popup.tscn (class ConfirmPopup): reusable "are you sure?" overlay. Add it as the last
   child of a screen (hidden), then call %ConfirmPopup.ask(message, on_yes_callable, yes_text, no_text).
@@ -85,9 +88,9 @@ New project, starting fresh. The previous attempts are kept on the
   save slot screen (New Game / Continue) with name, date, sprite;
   Delete a slot with confirmation;
   layered character parts + CharacterPreview on the slot cards;
-  character creator (name, skin, hair, shirt, pants, Random).
-- Next: Copy (press Copy, then pick target slot; confirm before overwriting).
-- Then: New Game on a filled slot warns before overwriting; Continue greyed out on main
+  character creator (name, skin, hair, shirt, pants, Random);
+  Copy a slot (pick target, confirm before overwriting).
+- Next: New Game on a filled slot warns before overwriting; Continue greyed out on main
   menu when there are no saves.
 - Later: Start in the creator should begin the first day (needs a game world).
 - Later: placeholder background art / logo.

@@ -3,36 +3,57 @@ extends Control
 ## The save slot screen. Opened from the main menu in one of two modes:
 ##   NEW_GAME: pick a slot to start a new game in.
 ##   CONTINUE: pick a saved game to load.
+## In both modes you can Copy or Delete a save.
+## Copying: press Copy under a save, then pick the slot to copy it into.
 
 enum Mode { NEW_GAME, CONTINUE }
 
 ## The main menu sets this right before opening the screen.
 static var mode := Mode.NEW_GAME
 
+## The slot being copied while picking where to copy it, or 0 when not copying.
+var copy_source := 0
+
 @onready var slots: Array[SaveSlot] = [%Slot1, %Slot2, %Slot3]
 
 
 func _ready() -> void:
-	%Title.text = "New Game" if mode == Mode.NEW_GAME else "Continue"
 	for slot_card in slots:
 		slot_card.selected.connect(_on_slot_selected)
+		slot_card.copy_pressed.connect(_on_copy_pressed)
 		slot_card.delete_pressed.connect(_on_delete_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 	refresh()
 	_focus_first_usable_slot()
 
 
-## Re-reads every slot from disk and updates the cards.
+## Re-reads every slot from disk and updates the cards, title and buttons.
 func refresh() -> void:
+	if copy_source != 0:
+		%Title.text = "Copy Slot %d to..." % copy_source
+		%BackButton.text = "Cancel"
+	else:
+		%Title.text = "New Game" if mode == Mode.NEW_GAME else "Continue"
+		%BackButton.text = "Back"
+
 	for slot_card in slots:
 		var data := SaveManager.load_slot(slot_card.slot)
 		slot_card.show_save(data)
-		# In Continue mode you can't pick an empty slot.
-		slot_card.get_slot_button().disabled = mode == Mode.CONTINUE and data.is_empty()
+		var button := slot_card.get_slot_button()
+		if copy_source != 0:
+			# Picking a copy target: any slot except the one being copied.
+			button.disabled = slot_card.slot == copy_source
+		else:
+			# In Continue mode you can't pick an empty slot.
+			button.disabled = mode == Mode.CONTINUE and data.is_empty()
+		# Copy and Delete only work on a filled slot, and not while copying.
+		slot_card.set_actions_enabled(copy_source == 0 and not data.is_empty())
 
 
 func _on_slot_selected(slot: int) -> void:
-	if mode == Mode.NEW_GAME:
+	if copy_source != 0:
+		_copy_to(slot)
+	elif mode == Mode.NEW_GAME:
 		if SaveManager.slot_exists(slot):
 			print("Slot %d already has a save. (Overwrite warning comes in a later step.)" % slot)
 			return
@@ -42,6 +63,47 @@ func _on_slot_selected(slot: int) -> void:
 		SaveManager.current_slot = slot
 		print("Continue: would load slot %d (the game itself isn't built yet)" % slot)
 
+
+# --- Copy ---
+
+func _on_copy_pressed(slot: int) -> void:
+	copy_source = slot
+	refresh()
+	_focus_first_usable_slot()
+
+
+func _copy_to(target: int) -> void:
+	if not SaveManager.slot_exists(target):
+		_finish_copy(target)
+		return
+	# The target already has a save: check first.
+	var source_name: String = SaveManager.load_slot(copy_source).get("player_name", "this save")
+	var target_name: String = SaveManager.load_slot(target).get("player_name", "This save")
+	%ConfirmPopup.ask(
+		"Overwrite Slot %d?\n\n%s gets replaced by a copy of %s." % [target, target_name, source_name],
+		_finish_copy.bind(target), "Overwrite", "Cancel")
+	await %ConfirmPopup.closed
+	# If they said Cancel we're still picking, so go back to the slot they were on.
+	if copy_source != 0:
+		slots[target - 1].get_slot_button().grab_focus()
+
+
+func _finish_copy(target: int) -> void:
+	SaveManager.copy_slot(copy_source, target)
+	_cancel_copy()
+	slots[target - 1].get_slot_button().grab_focus()
+
+
+func _cancel_copy() -> void:
+	var source := copy_source
+	copy_source = 0
+	refresh()
+	# Put the highlight back on the Copy button that started it.
+	if source != 0 and not slots[source - 1].get_copy_button().disabled:
+		slots[source - 1].get_copy_button().grab_focus()
+
+
+# --- Delete ---
 
 func _on_delete_pressed(slot: int) -> void:
 	var data := SaveManager.load_slot(slot)
@@ -67,6 +129,8 @@ func _restore_focus(slot: int) -> void:
 		_focus_first_usable_slot()
 
 
+# --- Navigation ---
+
 func _focus_first_usable_slot() -> void:
 	for slot_card in slots:
 		if not slot_card.get_slot_button().disabled:
@@ -75,5 +139,16 @@ func _focus_first_usable_slot() -> void:
 	%BackButton.grab_focus()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc while picking a copy target cancels the copy.
+	# (When the popup is open, it handles Esc itself first.)
+	if copy_source != 0 and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_cancel_copy()
+
+
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	if copy_source != 0:
+		_cancel_copy()
+	else:
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
