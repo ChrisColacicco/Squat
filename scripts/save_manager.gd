@@ -52,6 +52,18 @@ func save_slot(slot: int, data: Dictionary) -> void:
 	print("Saved slot ", slot, " to ", ProjectSettings.globalize_path(slot_path(slot)))
 
 
+func delete_slot(slot: int) -> void:
+	if not slot_exists(slot):
+		return
+	var error := DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(slot)))
+	if error != OK:
+		push_error("Couldn't delete slot %d (error %d)" % [slot, error])
+		return
+	if current_slot == slot:
+		current_slot = 0
+	print("Deleted slot ", slot)
+
+
 ## TEMPORARY: makes a pretend save so the slot screen has something to show,
 ## until there's a character creator.
 func create_test_save(slot: int) -> void:

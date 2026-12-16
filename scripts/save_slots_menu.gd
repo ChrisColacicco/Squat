@@ -16,6 +16,7 @@ func _ready() -> void:
 	%Title.text = "New Game" if mode == Mode.NEW_GAME else "Continue"
 	for slot_card in slots:
 		slot_card.selected.connect(_on_slot_selected)
+		slot_card.delete_pressed.connect(_on_delete_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 	refresh()
 	_focus_first_usable_slot()
@@ -41,6 +42,30 @@ func _on_slot_selected(slot: int) -> void:
 	else:
 		SaveManager.current_slot = slot
 		print("Continue: would load slot %d (the game itself isn't built yet)" % slot)
+
+
+func _on_delete_pressed(slot: int) -> void:
+	var data := SaveManager.load_slot(slot)
+	var who: String = data.get("player_name", "This save")
+	%ConfirmPopup.ask(
+		"Delete Slot %d?\n\n%s gets evicted for good." % [slot, who],
+		_delete_slot.bind(slot), "Delete", "Cancel")
+	# When the popup closes, put the highlight back where it was.
+	await %ConfirmPopup.closed
+	_restore_focus(slot)
+
+
+func _delete_slot(slot: int) -> void:
+	SaveManager.delete_slot(slot)
+	refresh()
+
+
+func _restore_focus(slot: int) -> void:
+	var delete_button := slots[slot - 1].get_delete_button()
+	if not delete_button.disabled:
+		delete_button.grab_focus()
+	else:
+		_focus_first_usable_slot()
 
 
 func _focus_first_usable_slot() -> void:

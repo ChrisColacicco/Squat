@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/save_slots_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/save_slot.tscn" id="2_slot"]
+[ext_resource type="PackedScene" path="res://scenes/confirm_popup.tscn" id="3_popup"]
 
 [node name="SaveSlotsMenu" type="Control"]
 layout_mode = 3
@@ -76,3 +77,8 @@ custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Back"
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("3_popup")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

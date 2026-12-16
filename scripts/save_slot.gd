@@ -28,12 +28,18 @@ func show_save(data: Dictionary) -> void:
 		%NameLabel.text = "Empty"
 		%NameLabel.add_theme_color_override("font_color", EMPTY_COLOR)
 		%DateLabel.text = ""
+		%DeleteButton.disabled = true
 	else:
 		%Portrait.texture = SaveManager.get_sprite(data.get("sprite", ""))
 		%NameLabel.text = str(data.get("player_name", "???"))
 		%NameLabel.remove_theme_color_override("font_color")
 		%DateLabel.text = SaveManager.format_date(int(data.get("day", 1)))
+		%DeleteButton.disabled = false
 
 
 func get_slot_button() -> Button:
 	return %SlotButton
+
+
+func get_delete_button() -> Button:
+	return %DeleteButton

@@ -49,8 +49,12 @@ New project, starting fresh. The previous attempts are kept on the
   %Title, three save_slot.tscn cards %Slot1-3 in a row along the bottom, %BackButton.
   New Game + empty slot -> test save; Continue disables empty slots and sets current_slot.
 - save_slot.tscn (class SaveSlot): one card. @export slot; %SlotButton (with %Portrait sprite
-  shown 2x, %SlotLabel, %NameLabel, %DateLabel), %CopyButton, %DeleteButton (disabled for now).
+  shown 2x, %SlotLabel, %NameLabel, %DateLabel), %CopyButton (disabled for now), %DeleteButton
+  (enabled on filled slots; asks with ConfirmPopup, then SaveManager.delete_slot).
   Signals: selected, copy_pressed, delete_pressed. show_save(data) fills it.
+- confirm_popup.tscn (class ConfirmPopup): reusable "are you sure?" overlay. Add it as the last
+  child of a screen (hidden), then call %ConfirmPopup.ask(message, on_yes_callable, yes_text, no_text).
+  Starts focused on No; Esc = No; emits `closed` either way. Panel look = PanelContainer in theme.
 - Characters: sprites in assets/characters/ (placeholder_player.png, 16x32).
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
@@ -66,12 +70,13 @@ New project, starting fresh. The previous attempts are kept on the
 - Done: project created with pixel-art display settings; main menu with 4 buttons;
   settings screen with volume sliders, VSync and window mode, saved to a file;
   shared pixel theme + Press Start 2P font; main menu buttons in a row along the bottom;
-  save slot screen (New Game / Continue) with name, date, sprite.
-- Next: Delete a slot (with "are you sure?" confirmation).
+  save slot screen (New Game / Continue) with name, date, sprite;
+  Delete a slot with confirmation.
+- Next: character creator (replaces create_test_save).
 - Then: Copy (press Copy, then pick target slot; confirm before overwriting).
 - Then: New Game on a filled slot warns before overwriting; Continue greyed out on main
   menu when there are no saves.
-- Later: character creator (replaces create_test_save), placeholder background art / logo.
+- Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 
 ## Notes
