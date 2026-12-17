@@ -17,7 +17,7 @@ const SHOTS := [
 			"The year is 202X.",
 			"You've been working a soul crushing job at MetalliCorp for a few years now.",
 			"It pays the bills but you feel like your soul is being squeezed in a juicer.",
-			"You try to remember the last time you were happy... You reminisce about the summers you used to spend in SUFFERING working at your uncle Ian's record label.",
+			"You try to remember the last time you were happy... You reminisce about the summers you used to spend in Suffering working at your uncle Ian's record label.",
 			"One day while you're daydreaming of stage dives and cigarettes an unexpected email arrives.",
 		],
 	},
@@ -33,14 +33,14 @@ const SHOTS := [
 		"image": "res://assets/cutscenes/intro/quit.png",
 		"lines": [
 			"Upon finishing reading the email you immediately tell your boss you're quitting.",
-			{"speaker": "manager", "text": "Quitting? Ha! You're in a contract, buddy! You'll be hearing from out lawyers! We at Metallicorp can be very litigous! "},
+			{"speaker": "manager", "text": "Quitting? Ha! You're in a contract, buddy! You'll be hearing from our lawyers! We at MetalliCorp can be very litigious! "},
 			"Your ex manager is still speaking as you leave.",
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/drive.png",
 		"lines": [
-			"You pack everything you own into your shitbox car and head to SUFFERING.",
+			"You pack everything you own into your shitbox car and head to Suffering.",
 			"You drive through the night listening to your favourite records and thinking about all the good times you had with your uncle.",
 		],
 	},
