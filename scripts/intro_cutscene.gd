@@ -17,42 +17,40 @@ const SHOTS := [
 			"The year is 202X.",
 			"You've been working a soul crushing job at MetalliCorp for a few years now.",
 			"It pays the bills but you feel like your soul is being squeezed in a juicer.",
-			"You try to remember the last time you were happy...
-			You reminisce about the summers you used to spend in SUFFERING working at your uncle Ian's record label.",
-			""
+			"You try to remember the last time you were happy... You reminisce about the summers you used to spend in SUFFERING working at your uncle Ian's record label.",
+			"One day while you're daydreaming of stage dives and cigarettes an unexpected email arrives.",
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/letter.png",
 		"lines": [
-			"One day a letter arrives on your desk. It's from your uncle Ian.",
 			{"speaker": "Uncle Ian", "text": "Hey {name}, if you're reading this it means I've bit the dust... Gone to the great gig in the sky."},
-			{"speaker": "Uncle Ian", "text": ""},
-			{"speaker": "Uncle Ian", "text": "He also asked us to pass on a note. It reads: DON'T LET THE SUITS HAVE IT."},
+			{"speaker": "Uncle Ian", "text": "I've decided to leave the old house to you, {name}. I haven't been able to take care of it since I got sick so it's not quite what it used to be, but I'm sure you'll make it something to be proud of."},
+			{"speaker": "Uncle Ian", "text": "Good luck, {name}! P.S HxC forever. Your Uncle Ian."},
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/quit.png",
 		"lines": [
-			"You look at the spreadsheet. You look at the letter.",
-			"You quit.",
-			{"speaker": "manager", "text": "Quitting? Ha! Okay, but let's circle back on that. Synergy is a team sport!"},
-			"Your manager says more things about synergy. You don't hear them.",
+			"Upon finishing reading the email you immediately tell your boss you're quitting.",
+			{"speaker": "manager", "text": "Quitting? Ha! You're in a contract, buddy! You'll be hearing from out lawyers! We at Metallicorp can be very litigous! "},
+			"Your ex manager is still speaking as you leave.",
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/drive.png",
 		"lines": [
-			"Everything you own fits in your car. Packing takes eleven minutes.",
-			"You drive all night.",
+			"You pack everything you own into your shitbox car and head to SUFFERING.",
+			"You drive through the night listening to your favourite records and thinking about all the good times you had with your uncle.",
 		],
 	},
 	{
 		"image": "res://assets/cutscenes/intro/arrive.png",
 		"lines": [
-			"Suffering. Population: 2,113.",
-			"Somewhere in this town is Uncle Ian's house. Your house now.",
-			"Time to see what you've gotten yourself into.",
+			"You arrive in Suffering as the sun rises over the horizon.",
+			"You don't know what to expect but for the first time in years you're excited for what the future may hold.",
+			"Will it be just as you remembered? Have the people and places that made this place special remained the same?",
+			"Only one way to find out!",
 		],
 	},
 ]
