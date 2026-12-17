@@ -3,6 +3,7 @@ extends Node
 ## A day has 3 parts: Morning, Afternoon, Night.
 ## Actions cost time: spend_time(1) moves Morning -> Afternoon or Afternoon -> Night.
 ## Night is the last part of the day; only sleeping (next_day()) moves past it.
+## Every time the clock moves, the day and time are saved into the current save slot.
 
 enum TimeOfDay { MORNING, AFTERNOON, NIGHT }
 const TIME_NAMES := ["Morning", "Afternoon", "Night"]
@@ -33,6 +34,7 @@ func spend_time(cost: int = 1) -> bool:
 	if not can_spend(cost):
 		return false
 	time_of_day = (time_of_day + cost) as TimeOfDay
+	_save()
 	time_changed.emit()
 	return true
 
@@ -41,6 +43,7 @@ func spend_time(cost: int = 1) -> bool:
 func next_day() -> void:
 	day += 1
 	time_of_day = TimeOfDay.MORNING
+	_save()
 	time_changed.emit()
 
 
@@ -51,3 +54,14 @@ func time_name() -> String:
 ## e.g. "Thu 4/1"
 func date_text() -> String:
 	return SaveManager.format_date(day)
+
+
+## Writes the day and time into the save slot being played (keeps everything else in it).
+func _save() -> void:
+	var slot := SaveManager.current_slot
+	if slot == 0:
+		return  # no save being played (e.g. running ian_house.tscn on its own with F6)
+	var data := SaveManager.load_slot(slot)
+	data["day"] = day
+	data["time_of_day"] = time_of_day
+	SaveManager.save_slot(slot, data)
