@@ -93,6 +93,13 @@ New project, starting fresh. The previous attempts are kept on the
 - ian_house.tscn (scripts/ian_house.gd): first game room, 24x14 tiles. Background (CanvasLayer -1,
   ColorRect #1A1420), Floor (TileMapLayer, paint it in the editor's TileMap tab), Player, Camera2D
   fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
+  The root has Y Sort on, so the player is drawn behind/in front of furniture by their feet position.
+  Furniture: Fridge, Stove, Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
+- Furniture scenes (scenes/fridge.tscn etc.): StaticBody2D with origin at the bottom centre (like the
+  player's feet), a Sprite2D (centered off, offset = -width/2, -height) and a 12 px tall
+  CollisionShape2D along the bottom, so you can walk up close but not through.
+  Art in assets/furniture/ (fridge 16x32, stove 16x16, couch 32x16). Sources are Creech's Aseprite
+  files in art_src/ (not used by the game): export a PNG from Aseprite into assets/furniture/.
 - Tiles: assets/tiles/house_tiles.png (one row of 16x16 tiles: 0 floor, 1 floor_worn, 2 wall,
   3 wall_top, 4 doormat; drawn by tools/draw_house_tiles.py) in assets/tiles/house_tileset.tres.
   wall and wall_top have collision (physics layer 0). To add a tile: draw it, then add it in the TileSet.
@@ -130,9 +137,11 @@ New project, starting fresh. The previous attempts are kept on the
   Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
   Continue greyed out when there are no saves; intro cutscene after the character creator;
   speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player;
-  GameClock (morning/afternoon/night) with the date and time shown on screen, saved when it changes.
+  GameClock (morning/afternoon/night) with the date and time shown on screen, saved when it changes;
+  fridge, stove and couch in Ian's house (solid, nothing to use yet).
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
-- Next for time: a stove you can use (costs 1 part of the day); a bed to sleep.
+- Next for furniture: an interact key (press it facing the fridge/stove/couch); then the stove
+  costs 1 part of the day; a bed to sleep.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
