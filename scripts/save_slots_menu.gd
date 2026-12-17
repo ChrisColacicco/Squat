@@ -60,6 +60,7 @@ func _on_slot_selected(slot: int) -> void:
 			_open_creator(slot)
 	else:
 		SaveManager.current_slot = slot
+		GameClock.load_from_save(SaveManager.load_slot(slot))
 		# For now every save starts in Ian's house (there's only one room).
 		get_tree().change_scene_to_file("res://scenes/ian_house.tscn")
 

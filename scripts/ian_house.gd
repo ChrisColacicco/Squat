@@ -9,3 +9,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# TEMPORARY: Esc goes back to the main menu until there's a pause menu.
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	# TEMPORARY: test keys for the clock until there are real actions (cooking, bed).
+	# T = an action that costs 1 part of the day. N = sleep until the next morning.
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_T:
+			if not GameClock.spend_time(1):
+				print("Too late in the day for that. Time to sleep (press N).")
+		elif event.physical_keycode == KEY_N:
+			GameClock.next_day()

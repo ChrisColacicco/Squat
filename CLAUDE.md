@@ -99,6 +99,14 @@ New project, starting fresh. The previous attempts are kept on the
 - player.tscn (class Player, CharacterBody2D): origin at the feet. Look (Node2D at y -16) holds
   Sprite2Ds %Skin %Face %Pants %Shirt %Hair; small 10x6 CollisionShape2D at the feet.
   Reads its appearance from SaveManager.current_slot. SPEED 80 px/s; var facing (4 directions).
+- Autoload GameClock (scripts/game_clock.gd): day (1 = START_DATE) and time_of_day
+  (enum TimeOfDay MORNING, AFTERNOON, NIGHT). Actions cost time: spend_time(cost) returns false
+  if it's too late (nothing moves past Night); can_spend(cost); next_day() = sleep, back to Morning.
+  Signal time_changed. load_from_save(data) is called when a save is started or continued
+  (reads "day" and "time_of_day"). date_text() / time_name() for display.
+- clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
+  %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
+  ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad.
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
@@ -120,9 +128,11 @@ New project, starting fresh. The previous attempts are kept on the
   character creator (name, skin, hair, shirt, pants, Random);
   Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
   Continue greyed out when there are no saves; intro cutscene after the character creator;
-  speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player.
+  speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player;
+  GameClock (morning/afternoon/night) with the date and time shown on screen.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
-- Later: start the first day properly (day/time, saving where you are).
+- Next for time: save the day/time; a stove you can use (costs 1 part of the day); a bed to sleep.
+- Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 
