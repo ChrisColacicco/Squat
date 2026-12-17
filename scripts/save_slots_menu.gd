@@ -60,7 +60,8 @@ func _on_slot_selected(slot: int) -> void:
 			_open_creator(slot)
 	else:
 		SaveManager.current_slot = slot
-		print("Continue: would load slot %d (the game itself isn't built yet)" % slot)
+		# For now every save starts in Ian's house (there's only one room).
+		get_tree().change_scene_to_file("res://scenes/ian_house.tscn")
 
 
 # --- New Game ---
