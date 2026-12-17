@@ -57,8 +57,8 @@ New project, starting fresh. The previous attempts are kept on the
 - character_creator.tscn (class CharacterCreator): static var target_slot. %NameEdit (max 12 chars),
   rows with %SkinLeft/%SkinValue/%SkinRight (same for Hair, Shirt, Pants), big %Preview (64x128, 4x)
   in a PanelContainer, bottom row %BackButton %RandomButton %StartButton. Start is disabled until
-  there's a name; saves {player_name, day: 1, appearance} to the slot, then plays the intro cutscene
-  (TEMPORARY: afterwards it returns to the slot screen, until there's a game world).
+  there's a name; saves {player_name, day: 1, appearance} to the slot, then plays the intro cutscene,
+  which ends in ian_house.tscn. Continue on a filled slot also opens ian_house.tscn (only room so far).
 - cutscene_player.tscn (class CutscenePlayer): plays a list of shots. Start one with
   CutscenePlayer.play(get_tree(), SHOTS, "res://scenes/next.tscn"). %Picture (640x360 image),
   %TextBox at the bottom (96 px tall) with %Portrait (64x64, hidden for narration), %Text (types out
@@ -90,6 +90,16 @@ New project, starting fresh. The previous attempts are kept on the
   To add an option: add the PNG and its id to the list.
 - character_preview.tscn (class CharacterPreview): Control with TextureRects %Skin %Face %Pants
   %Shirt %Hair. set_appearance(dict). Size it in multiples of 16x32.
+- ian_house.tscn (scripts/ian_house.gd): first game room, 24x14 tiles. Background (CanvasLayer -1,
+  ColorRect #1A1420), Floor (TileMapLayer, paint it in the editor's TileMap tab), Player, Camera2D
+  fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
+- Tiles: assets/tiles/house_tiles.png (one row of 16x16 tiles: 0 floor, 1 floor_worn, 2 wall,
+  3 wall_top, 4 doormat; drawn by tools/draw_house_tiles.py) in assets/tiles/house_tileset.tres.
+  wall and wall_top have collision (physics layer 0). To add a tile: draw it, then add it in the TileSet.
+- player.tscn (class Player, CharacterBody2D): origin at the feet. Look (Node2D at y -16) holds
+  Sprite2Ds %Skin %Face %Pants %Shirt %Hair; small 10x6 CollisionShape2D at the feet.
+  Reads its appearance from SaveManager.current_slot. SPEED 80 px/s; var facing (4 directions).
+- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad.
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -110,9 +120,9 @@ New project, starting fresh. The previous attempts are kept on the
   character creator (name, skin, hair, shirt, pants, Random);
   Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
   Continue greyed out when there are no saves; intro cutscene after the character creator;
-  speaker portraits in the cutscene text box.
-- Next: (choose: the game world / arriving at Ian's house, or main menu background art / logo.)
-- Later: after the intro, start the first day (needs a game world).
+  speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player.
+- Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
+- Later: start the first day properly (day/time, saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 
