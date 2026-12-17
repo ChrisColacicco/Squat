@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ian_house.gd" id="1_house"]
 [ext_resource type="TileSet" path="res://assets/tiles/house_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/clock_hud.tscn" id="4_clock"]
 
 [node name="IanHouse" type="Node2D"]
 script = ExtResource("1_house")
@@ -28,3 +29,5 @@ position = Vector2(192, 196)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(192, 112)
+
+[node name="ClockHud" parent="." instance=ExtResource("4_clock")]
