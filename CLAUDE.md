@@ -42,7 +42,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -103,7 +103,8 @@ New project, starting fresh. The previous attempts are kept on the
   (enum TimeOfDay MORNING, AFTERNOON, NIGHT). Actions cost time: spend_time(cost) returns false
   if it's too late (nothing moves past Night); can_spend(cost); next_day() = sleep, back to Morning.
   Signal time_changed. load_from_save(data) is called when a save is started or continued
-  (reads "day" and "time_of_day"). date_text() / time_name() for display.
+  (reads "day" and "time_of_day"). spend_time() and next_day() save day + time_of_day into
+  SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
@@ -129,9 +130,9 @@ New project, starting fresh. The previous attempts are kept on the
   Copy a slot (pick target, confirm before overwriting); New Game overwrite warning;
   Continue greyed out when there are no saves; intro cutscene after the character creator;
   speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player;
-  GameClock (morning/afternoon/night) with the date and time shown on screen.
+  GameClock (morning/afternoon/night) with the date and time shown on screen, saved when it changes.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
-- Next for time: save the day/time; a stove you can use (costs 1 part of the day); a bed to sleep.
+- Next for time: a stove you can use (costs 1 part of the day); a bed to sleep.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
