@@ -121,6 +121,9 @@ New project, starting fresh. The previous attempts are kept on the
   Dialogue.say(lines): a line is a String or {"speaker": portrait id, "name": shown name, "text": ...};
   {name} = player's name. Interact/Enter finishes the line, then next. is_open(); signal finished
   (await Dialogue.finished). While it's open the Player stands still and ian_house ignores its keys.
+  Choices: var answer := await Dialogue.ask(question, ["Yes", "No"]) -> index (0 = first).
+  The question types out, then buttons pop up in %Choices (%ChoiceList) above the box, right side.
+  Up/Down + interact/Enter to pick; Esc = last choice. Buttons use the theme.
 - Tiles: assets/tiles/house_tiles.png (one row of 16x16 tiles: 0 floor, 1 floor_worn, 2 wall,
   3 wall_top, 4 doormat; drawn by tools/draw_house_tiles.py) in assets/tiles/house_tileset.tres.
   wall and wall_top have collision (physics layer 0). To add a tile: draw it, then add it in the TileSet.
