@@ -118,9 +118,11 @@ New project, starting fresh. The previous attempts are kept on the
   +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
   -> Night; Night: show the Guide the meal from the key items pop-up, he takes it (flag gave_guide_meal), then sleep on
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
-  Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
-  first"), too tired at night; couch = look
+  Every day: fridge = "clean" + "Store something?" (storing not built yet); stove (morning/afternoon) =
+  "Cook what?" picker of everything you carry (+ "Nothing"); never cooks by itself. Items in
+  STOVE_RECIPES (first_day.gd, id -> result) get STOVE_CONFIRM_ASK, then Yes turns them into the
+  result and costs 1 part of the day; others say STOVE_CANT_COOK (no time spent). Carrying nothing =
+  STOVE_NO_INGREDIENTS. Day 1 morning: "clean the fridge first"; too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
   Welcome: day 1 morning, 0.5 s after the room opens, GUIDE_WELCOME -> WELCOME_EXPLAIN (narration)

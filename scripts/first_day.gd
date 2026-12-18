@@ -9,8 +9,9 @@ extends Node
 ##              sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
-##   Stove:  cook in the morning/afternoon if you have Questionable ingredients
-##           (they become a Questionable meal, costs 1 part of the day),
+##   Stove:  in the morning/afternoon, pick an item you carry ("Cook what?"); if it's
+##           in STOVE_RECIPES you're asked to confirm, then it turns into something else
+##           (costs 1 part of the day),
 ##           too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
 ## On day 1 morning, the Guide talks to you as soon as you arrive (once per save,
@@ -23,6 +24,12 @@ extends Node
 ## you INGREDIENTS; the stove turns INGREDIENTS into a MEAL.
 const INGREDIENTS := "questionable_ingredients"
 const MEAL := "questionable_meal"
+
+## What the stove turns things into: item id -> the item you get.
+## To add a recipe, add a line here (both ids must be in item_data.gd).
+const STOVE_RECIPES := {
+	INGREDIENTS: MEAL,
+}
 
 ## Saved yes/no flags (stored in the save slot under these names).
 const SEEN_WELCOME := "seen_guide_welcome"
@@ -122,13 +129,29 @@ func _on_fridge_used(_player: Player) -> void:
 func _on_stove_used(_player: Player) -> void:
 	if _is(GameClock.TimeOfDay.NIGHT):
 		Dialogue.say(FirstDayText.STOVE_NIGHT)
-	elif _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
+		return
+	if _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
-	elif not Inventory.has(INGREDIENTS):
+		return
+	# Everything you carry (key items and regular items), each kind once.
+	var choices: Array[String] = Inventory.kinds(true)
+	choices.append_array(Inventory.kinds(false))
+	if choices.is_empty():
 		Dialogue.say(FirstDayText.STOVE_NO_INGREDIENTS)
-	elif await _ask_yes_no(FirstDayText.STOVE_ASK):
-		Inventory.remove(INGREDIENTS)
-		Inventory.add(MEAL)
+		return
+	var names: Array = choices.map(Inventory.item_name)
+	names.append(FirstDayText.STOVE_NOTHING)
+	var picked: int = await Dialogue.ask(FirstDayText.STOVE_PICK_ASK, names)
+	if picked >= choices.size():
+		return  # Nothing
+	var item := choices[picked]
+	if not STOVE_RECIPES.has(item):
+		Dialogue.say(FirstDayText.STOVE_CANT_COOK)
+		return
+	var question := FirstDayText.STOVE_CONFIRM_ASK.format({"item": Inventory.item_name(item)})
+	if await _ask_yes_no(question):
+		Inventory.remove(item)
+		Inventory.add(STOVE_RECIPES[item])
 		await _say_and_wait(FirstDayText.STOVE_COOK)
 		GameClock.spend_time(1)  # cooking costs 1 part of the day
 	else:

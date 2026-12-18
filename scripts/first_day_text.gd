@@ -97,18 +97,27 @@ const FRIDGE_STORE_NO := []
 ## Day 1 morning: the fridge comes first.
 const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 
-## Any other morning or afternoon, without Questionable ingredients.
+## Any other morning or afternoon, when you're carrying nothing at all.
 const STOVE_NO_INGREDIENTS := ["You don't have anything to cook."]
 
-## Any other morning or afternoon, with Questionable ingredients. Yes uses them up,
-## gives you a Questionable meal and costs 1 part of the day (day 1: Afternoon -> Night).
-const STOVE_ASK := "Cook something?"
+## Any other morning or afternoon: pick an item from everything you carry.
+## The choices are your items, plus STOVE_NOTHING at the end (Esc picks it too).
+const STOVE_PICK_ASK := "Cook what?"
+const STOVE_NOTHING := "Nothing"
+
+## You picked something the stove can't use (nothing happens, no time spent).
+const STOVE_CANT_COOK := ["You can't cook that."]
+
+## You picked something that cooks. Always asked, so you never spend time by accident.
+## {item} = the item's name. Yes uses it up, gives you what it turns into and costs
+## 1 part of the day (day 1: Afternoon -> Night).
+const STOVE_CONFIRM_ASK := "Cook the {item}? It'll take a while."
 ## Picked Yes.
 const STOVE_COOK := [
 	"You cook up a questionable meal on the stove. It smells funky...",
 	"You receive \"Questionable meal\"!",
 ]
-## Picked No.
+## Picked No (to STOVE_CONFIRM_ASK), or Nothing.
 const STOVE_NO := []
 
 ## Every night.
