@@ -12,9 +12,17 @@ extends StaticBody2D
 ##
 ## A room script can take over what they say by connecting to the `used` signal
 ## (first_day.gd does this on day 1). With nothing connected, they say their Lines.
+## Giving works the same way with the `given` signal. With nothing connected, they
+## don't take it and say ItemData.NOT_WANTED. Showing a key item: the `shown` signal,
+## or ItemData.NOT_INTERESTED.
 
 ## Sent when the player talks to them, if a room script is listening.
 signal used(player: Player)
+## Sent when the player gives them an item (Menu > Items), if a room script is listening.
+## The room script decides if they take it (it calls Inventory.remove(item) itself).
+signal given(item: String, player: Player)
+## Sent when the player shows them a key item (key items pop-up), if a room script is listening.
+signal shown(item: String, player: Player)
 
 @export var display_name := ""
 @export var portrait := ""
@@ -35,6 +43,36 @@ func interact(player: Player) -> void:
 		say(lines)
 	else:
 		used.emit(player)
+
+
+## The player picked an item to give on the Items page while facing this NPC.
+## Asks "Give X to Name?" first.
+func receive(item: String, player: Player) -> void:
+	if not await _ask_about(ItemData.GIVE_ASK, item):
+		return
+	if given.get_connections().is_empty():
+		say(ItemData.NOT_WANTED)
+	else:
+		given.emit(item, player)
+
+
+## The player picked a key item to show in the key items pop-up while facing this NPC.
+## Asks "Show X to Name?" first. Showing never takes the item away.
+func show_item(item: String, player: Player) -> void:
+	if not await _ask_about(ItemData.SHOW_ASK, item):
+		return
+	if shown.get_connections().is_empty():
+		say(ItemData.NOT_INTERESTED)
+	else:
+		shown.emit(item, player)
+
+
+## Asks a Yes/No question about an item ({item} and {person} filled in). true = Yes.
+func _ask_about(question: String, item: String) -> bool:
+	var person := display_name if display_name != "" else "them"
+	var text := question.format({"item": Inventory.item_name(item), "person": person})
+	var answer: int = await Dialogue.ask(text, ["Yes", "No"])
+	return answer == 0
 
 
 ## Says some lines with this NPC's name and portrait.

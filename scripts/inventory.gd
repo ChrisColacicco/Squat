@@ -5,16 +5,10 @@ extends Node
 ## Like GameClock, every change is saved into the current save slot right away
 ## (key "items" in the save).
 ##
-## To add a new kind of item: add its id and the name players see to ITEM_NAMES.
+## To add a new kind of item: add it to ITEMS in item_data.gd (name, description, key or not).
 
 ## Sent whenever an item is added or removed.
 signal changed
-
-## id -> the name shown in the game.
-const ITEM_NAMES := {
-	"questionable_ingredients": "Questionable ingredients",
-	"questionable_meal": "Questionable meal",
-}
 
 var items: Array[String] = []
 
@@ -51,7 +45,31 @@ func count(id: String) -> int:
 
 ## "questionable_meal" -> "Questionable meal"
 func item_name(id: String) -> String:
-	return ITEM_NAMES.get(id, id.capitalize())
+	return _info(id).get("name", id.capitalize())
+
+
+## The one-line description from item_data.gd ("" if there isn't one yet).
+func item_description(id: String) -> String:
+	return _info(id).get("description", "")
+
+
+## true for key items (shown to people), false for regular items (used or given).
+func is_key_item(id: String) -> bool:
+	return _info(id).get("key", false)
+
+
+## The different items carried (each id once), in the order they were picked up.
+## key_items: true = only key items, false = only regular items.
+func kinds(key_items: bool) -> Array[String]:
+	var result: Array[String] = []
+	for id in items:
+		if id not in result and is_key_item(id) == key_items:
+			result.append(id)
+	return result
+
+
+func _info(id: String) -> Dictionary:
+	return ItemData.ITEMS.get(id, {})
 
 
 ## Writes the items into the save slot being played (keeps everything else in it).

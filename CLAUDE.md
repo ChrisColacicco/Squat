@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, gave_guide_meal, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -109,13 +109,17 @@ New project, starting fresh. The previous attempts are kept on the
 - npc.tscn (class Npc, StaticBody2D): a person you talk to. Origin at the feet; Look with stacked
   Sprite2Ds like the Player. @export display_name (red name in the box), portrait (id in
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
-  name + portrait. Same `used` signal takeover as Furniture.
+  name + portrait. Same `used` signal takeover as Furniture. Giving: receive(item, player) asks
+  ItemData.GIVE_ASK, then emits `given(item, player)` if a room script listens (it removes the item
+  itself if taken), else says ItemData.NOT_WANTED. Showing: show_item(item, player) asks
+  ItemData.SHOW_ASK, then emits `shown(item, player)` if listened to, else ItemData.NOT_INTERESTED.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
-  +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal), talk to the Guide with the meal
-  (it's taken) -> Night; Night: sleep on the couch -> day 2.
+  +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
+  -> Night; Night: show the Guide the meal from the key items pop-up, he takes it (flag gave_guide_meal), then sleep on
+  the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
+  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
   first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
@@ -148,23 +152,34 @@ New project, starting fresh. The previous attempts are kept on the
   (reads "day" and "time_of_day"). spend_time() and next_day() save day + time_of_day into
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
 - Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
-  add(id), remove(id) -> bool, has(id), count(id), item_name(id) from ITEM_NAMES (add new items
-  there). Signal changed. load_from_save(data) next to GameClock's; every change saves "items"
-  into SaveManager.current_slot. No inventory screen yet.
+  add(id), remove(id) -> bool, has(id), count(id), item_name(id), item_description(id), is_key_item(id),
+  kinds(key_items) = the different ids carried (regular or key). Signal changed. load_from_save(data)
+  next to GameClock's; every change saves "items" into SaveManager.current_slot.
+- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key}} for every item.
+  Data file for Creech to write in. key = true: key item (shown to people), false: regular (used/given).
+  Questionable ingredients and Questionable meal are key items (Creech's call). A room script's
+  `shown` handler can still take a key item away (the Guide takes the meal).
 - game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
   Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
   closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
   Panel) with %Title, %MainButtons (%ItemsButton %SettingsButton %SaveButton %QuitButton, 120 px)
   and %QuitButtons ("Quit to...": %TitleScreenButton, %DesktopButton, %QuitBackButton). Quit always
   offers both title screen AND desktop (Creech's rule). Esc on Quit to... = Back.
-  Items/Settings/Save are disabled until built.
+  %ItemsButton opens %ItemsPage: %ItemList (a button per regular item, "Name x2"), %NoItemsLabel,
+  %ItemDescription (description of the selected item), %ItemsBackButton; Esc = Back.
+  Pressing an item while facing an Npc (Player.facing_thing(), player is in group "player")
+  closes the menu and calls npc.receive(item, player); facing nobody shows ItemData.NOBODY_TO_GIVE.
+  key_items action: the same page as a pop-up ("Key items", only key items, no main buttons).
+  Pressing one while facing an Npc calls npc.show_item(item, player) (item is kept).
+  Back / Esc / key_items again closes it.
+  Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
   menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
-  Planned: key_items = Q, X / Square (button 2).
+  key_items = Q, X / Square (button 2): opens the key items pop-up.
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -195,8 +210,9 @@ New project, starting fresh. The previous attempts are kept on the
   show (key items) / give (regular items, gifts) to an NPC, replacing the day-1 auto-take of the meal;
   Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
-- Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
-  cooking ingredients for effects/gifts.
+- Next: fridge storage (put items in, they change overnight, e.g. cold drinks);
+  cooking ingredients for effects/gifts. The stove will accept items from the fridge or your
+  pockets and turn them into something else (Creech's plan).
 - Next for the first day: Guide portrait art; a fade to black when sleeping.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.

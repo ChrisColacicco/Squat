@@ -2,8 +2,11 @@ extends Node
 ## What the Fridge, Stove, Couch and Guide in Ian's house do, by time of day.
 ## Day 1 is the tutorial:
 ##   Morning:   clean the fridge (you find Questionable ingredients) -> Afternoon
-##   Afternoon: cook at the stove (you get a Questionable meal), give it to the Guide -> Night
-##   Night:     sleep on the couch -> day 2, Morning
+##   Afternoon: cook at the stove (you get a Questionable meal) -> Night
+##   Night:     show the meal to the Guide (key items pop-up, Q / X / Square, while
+##              facing him); he takes it
+##              only then can you sleep
+##              sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
 ##   Stove:  cook in the morning/afternoon if you have Questionable ingredients
@@ -16,16 +19,22 @@ extends Node
 ## This node takes over those objects (their `used` signals).
 ## All the words are in first_day_text.gd.
 
-## The items for cooking (see Inventory.ITEM_NAMES): cleaning the fridge on day 1 gives
+## The items for cooking (see item_data.gd): cleaning the fridge on day 1 gives
 ## you INGREDIENTS; the stove turns INGREDIENTS into a MEAL.
 const INGREDIENTS := "questionable_ingredients"
 const MEAL := "questionable_meal"
+
+## Saved yes/no flags (stored in the save slot under these names).
+const SEEN_WELCOME := "seen_guide_welcome"
+const GAVE_MEAL := "gave_guide_meal"
 
 func _ready() -> void:
 	%Fridge.used.connect(_on_fridge_used)
 	%Stove.used.connect(_on_stove_used)
 	%Couch.used.connect(_on_couch_used)
 	%Guide.used.connect(_on_guide_used)
+	%Guide.shown.connect(_on_guide_shown)
+	%Guide.given.connect(_on_guide_shown)
 	_play_welcome()
 
 
@@ -33,19 +42,28 @@ func _ready() -> void:
 func _play_welcome() -> void:
 	if not (_is_first_day() and _is(GameClock.TimeOfDay.MORNING)):
 		return
-	if SaveManager.load_slot(SaveManager.current_slot).get("seen_guide_welcome", false):
+	if _get_flag(SEEN_WELCOME):
 		return
 	# A short pause so the room is on screen first.
 	await get_tree().create_timer(0.5).timeout
 	await _guide_say_and_wait(FirstDayText.GUIDE_WELCOME)
 	await _say_and_wait(FirstDayText.WELCOME_EXPLAIN)
 	await _guide_say_and_wait(FirstDayText.GUIDE_WELCOME_2)
-	# Remember it, so it doesn't play again when you Continue.
+	_set_flag(SEEN_WELCOME)  # so it doesn't play again when you Continue
+
+
+## Saved flags: true/false values kept in the save slot (false if never set).
+func _get_flag(flag: String) -> bool:
+	return SaveManager.load_slot(SaveManager.current_slot).get(flag, false)
+
+
+func _set_flag(flag: String) -> void:
 	var slot := SaveManager.current_slot
-	if slot != 0:
-		var data := SaveManager.load_slot(slot)
-		data["seen_guide_welcome"] = true
-		SaveManager.save_slot(slot, data)
+	if slot == 0:
+		return  # no save being played (running the room on its own with F6)
+	var data := SaveManager.load_slot(slot)
+	data[flag] = true
+	SaveManager.save_slot(slot, data)
 
 
 func _is_first_day() -> bool:
@@ -64,13 +82,22 @@ func _on_guide_used(_player: Player) -> void:
 	if _is(GameClock.TimeOfDay.MORNING):
 		%Guide.say(FirstDayText.GUIDE_MORNING)
 	elif _is(GameClock.TimeOfDay.AFTERNOON):
-		if Inventory.remove(MEAL):
-			await _guide_say_and_wait(FirstDayText.GUIDE_GOT_MEAL)
-			GameClock.spend_time(1)  # Afternoon -> Night
-		else:
-			%Guide.say(FirstDayText.GUIDE_AFTERNOON)
+		%Guide.say(FirstDayText.GUIDE_AFTERNOON)
+	elif not _get_flag(GAVE_MEAL):
+		%Guide.say(FirstDayText.GUIDE_NIGHT_GIVE_IT)
 	else:
 		%Guide.say(FirstDayText.GUIDE_NIGHT)
+
+
+## You showed the Guide a key item (key items pop-up) or gave him a regular item
+## (Menu > Items) and said Yes. On day 1 he takes the meal; anything else he doesn't.
+func _on_guide_shown(item: String, _player: Player) -> void:
+	if item == MEAL and _is_first_day() and not _get_flag(GAVE_MEAL):
+		Inventory.remove(MEAL)
+		_set_flag(GAVE_MEAL)
+		%Guide.say(FirstDayText.GUIDE_GOT_MEAL)
+	else:
+		%Guide.say(FirstDayText.GUIDE_NOT_THAT)
 
 
 func _on_fridge_used(_player: Player) -> void:
@@ -103,10 +130,7 @@ func _on_stove_used(_player: Player) -> void:
 		Inventory.remove(INGREDIENTS)
 		Inventory.add(MEAL)
 		await _say_and_wait(FirstDayText.STOVE_COOK)
-		# Cooking costs 1 part of the day, except on day 1: then time moves on when you
-		# give the meal to the Guide (that teaches the inventory and giving items).
-		if not _is_first_day():
-			GameClock.spend_time(1)
+		GameClock.spend_time(1)  # cooking costs 1 part of the day
 	else:
 		Dialogue.say(FirstDayText.STOVE_NO)
 
@@ -114,6 +138,8 @@ func _on_stove_used(_player: Player) -> void:
 func _on_couch_used(_player: Player) -> void:
 	if not _is(GameClock.TimeOfDay.NIGHT):
 		Dialogue.say(FirstDayText.COUCH_LOOK)
+	elif _is_first_day() and not _get_flag(GAVE_MEAL):
+		Dialogue.say(FirstDayText.COUCH_GIVE_MEAL_FIRST)
 	elif await _ask_yes_no(FirstDayText.COUCH_ASK):
 		await _say_and_wait(FirstDayText.COUCH_SLEEP)
 		GameClock.next_day()  # sleep: next day, Morning
