@@ -152,8 +152,10 @@ New project, starting fresh. The previous attempts are kept on the
 - game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
   Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
   closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
-  Panel) with %ItemsButton %SettingsButton %SaveButton %QuitButton (120 px), %ConfirmPopup.
-  Quit asks, then goes to main_menu. Items/Settings/Save are disabled until built.
+  Panel) with %Title, %MainButtons (%ItemsButton %SettingsButton %SaveButton %QuitButton, 120 px)
+  and %QuitButtons ("Quit to...": %TitleScreenButton, %DesktopButton, %QuitBackButton). Quit always
+  offers both title screen AND desktop (Creech's rule). Esc on Quit to... = Back.
+  Items/Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
