@@ -46,7 +46,7 @@ const GUIDE_WELCOME_2 := [
 # --- The Guide on day 1, depending on the time of day ---
 
 ## Morning: tell the player to clean the fridge.
-const GUIDE_MORNING := [""]
+const GUIDE_MORNING := ["There should be something to cook in the back of the fridge over there, you might have to move some shit out of the way..."]
 
 ## Afternoon, without a meal: tell them to cook something at the stove.
 const GUIDE_AFTERNOON := [""]
@@ -63,13 +63,14 @@ const GUIDE_NIGHT := [""]
 
 ## Day 1 morning: the dirty fridge, before the question.
 const FRIDGE_LOOK := [
-	"The fridge is disgusting. There's nothing in it yet the smell of stale beer and the ghosts of rotten food remain.",
+	"The fridge is disgusting. The smell of stale beer and the ghosts of rotten food permeate your nostrils. You feel like throwing up but you power through it.",
 ]
 const FRIDGE_ASK := "Clean the fridge?"
 ## Picked Yes. When this closes, it becomes Afternoon.
 const FRIDGE_CLEAN := [
 	"You spend the morning cleaning the biohazard that is Ian's old fridge.",
 	"You feel a sense of accomplishment.",
+	"You recieve \"questionable ingredients\"",
 ]
 ## Picked No (still Morning).
 const FRIDGE_NO := []
