@@ -28,8 +28,12 @@ const NO := "No"
 ## Morning: tell the player to clean the fridge.
 const GUIDE_MORNING := [""]
 
-## Afternoon (after the fridge): tell them to cook something at the stove.
+## Afternoon, without a meal: tell them to cook something at the stove.
 const GUIDE_AFTERNOON := [""]
+
+## Afternoon, carrying a Questionable meal: you give it to them.
+## The meal is taken away, and when this closes it becomes Night.
+const GUIDE_GOT_MEAL := [""]
 
 ## Night: tell them to sleep on the couch.
 const GUIDE_NIGHT := [""]
@@ -64,7 +68,7 @@ const FRIDGE_STORE_NO := []
 ## Day 1 morning: the fridge comes first.
 const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 
-## Any other morning or afternoon.
+## Any other morning or afternoon. Yes gives you a Questionable meal.
 const STOVE_ASK := "Cook something?"
 ## Picked Yes.
 const STOVE_COOK := [

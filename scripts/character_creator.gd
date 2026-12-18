@@ -80,6 +80,7 @@ func _on_start_pressed() -> void:
 	})
 	SaveManager.current_slot = target_slot
 	GameClock.load_from_save(SaveManager.load_slot(target_slot))
+	Inventory.load_from_save(SaveManager.load_slot(target_slot))
 	print("New game started in slot %d" % target_slot)
 	# Play the intro, then arrive at Uncle Ian's house.
 	CutscenePlayer.play(get_tree(), IntroCutscene.SHOTS, "res://scenes/ian_house.tscn")

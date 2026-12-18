@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -112,7 +112,8 @@ New project, starting fresh. The previous attempts are kept on the
   name + portrait. Same `used` signal takeover as Furniture.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No)
-  -> Afternoon; Afternoon: cook at the stove; Night: sleep on the couch -> day 2.
+  -> Afternoon; Afternoon: cook at the stove (+1 questionable_meal), talk to the Guide with the meal
+  (it's taken) -> Night; Night: sleep on the couch -> day 2.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
   morning/afternoon (day 1 morning: "clean the fridge first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
@@ -143,6 +144,10 @@ New project, starting fresh. The previous attempts are kept on the
   Signal time_changed. load_from_save(data) is called when a save is started or continued
   (reads "day" and "time_of_day"). spend_time() and next_day() save day + time_of_day into
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
+- Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
+  add(id), remove(id) -> bool, has(id), count(id), item_name(id) from ITEM_NAMES (add new items
+  there). Signal changed. load_from_save(data) next to GameClock's; every change saves "items"
+  into SaveManager.current_slot. No inventory screen yet.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
@@ -174,6 +179,8 @@ New project, starting fresh. The previous attempts are kept on the
   (Dialogue autoload) that shows the furniture's lines; Guide NPC + first-day tutorial flow
   (fridge, stove, couch), text left blank for Creech to write.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
+- Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
+  cooking ingredients for effects/gifts.
 - Next for the first day: Guide portrait art; maybe the Guide talks first when you arrive;
   a fade to black when sleeping; what the stove/couch do after day 1.
 - Later: start the first day properly (saving where you are).

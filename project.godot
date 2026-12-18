@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 GameSettings="*res://scripts/game_settings.gd"
 SaveManager="*res://scripts/save_manager.gd"
 GameClock="*res://scripts/game_clock.gd"
+Inventory="*res://scripts/inventory.gd"
 Dialogue="*res://scenes/dialogue_box.tscn"
 
 [display]

@@ -2,15 +2,18 @@ extends Node
 ## What the Fridge, Stove, Couch and Guide in Ian's house do, by time of day.
 ## Day 1 is the tutorial:
 ##   Morning:   clean the fridge   -> Afternoon
-##   Afternoon: cook at the stove (the meal is given to the Guide later)
+##   Afternoon: cook at the stove (you get a Questionable meal), give it to the Guide -> Night
 ##   Night:     sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
-##   Stove:  cook in the morning/afternoon, too tired at night
+##   Stove:  cook in the morning/afternoon (a Questionable meal), too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
 ## Which step you're on comes from GameClock (day + time of day), so it's saved for free.
 ## This node takes over those objects (their `used` signals).
 ## All the words are in first_day_text.gd.
+
+## The item you get from cooking (see Inventory.ITEM_NAMES).
+const MEAL := "questionable_meal"
 
 func _ready() -> void:
 	%Fridge.used.connect(_on_fridge_used)
@@ -35,7 +38,11 @@ func _on_guide_used(_player: Player) -> void:
 	if _is(GameClock.TimeOfDay.MORNING):
 		%Guide.say(FirstDayText.GUIDE_MORNING)
 	elif _is(GameClock.TimeOfDay.AFTERNOON):
-		%Guide.say(FirstDayText.GUIDE_AFTERNOON)
+		if Inventory.remove(MEAL):
+			await _guide_say_and_wait(FirstDayText.GUIDE_GOT_MEAL)
+			GameClock.spend_time(1)  # Afternoon -> Night
+		else:
+			%Guide.say(FirstDayText.GUIDE_AFTERNOON)
 	else:
 		%Guide.say(FirstDayText.GUIDE_NIGHT)
 
@@ -64,6 +71,7 @@ func _on_stove_used(_player: Player) -> void:
 	elif _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
 	elif await _ask_yes_no(FirstDayText.STOVE_ASK):
+		Inventory.add(MEAL)
 		Dialogue.say(FirstDayText.STOVE_COOK)
 	else:
 		Dialogue.say(FirstDayText.STOVE_NO)
@@ -82,6 +90,13 @@ func _on_couch_used(_player: Player) -> void:
 ## Shows the lines and waits until the player closes the box.
 func _say_and_wait(lines: Array) -> void:
 	Dialogue.say(lines)
+	if Dialogue.is_open():
+		await Dialogue.finished
+
+
+## The Guide says the lines, then waits until the player closes the box.
+func _guide_say_and_wait(lines: Array) -> void:
+	%Guide.say(lines)
 	if Dialogue.is_open():
 		await Dialogue.finished
 
