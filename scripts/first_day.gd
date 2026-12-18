@@ -3,7 +3,8 @@ extends Node
 ## Day 1 is the tutorial:
 ##   Morning:   clean the fridge (you find Questionable ingredients) -> Afternoon
 ##   Afternoon: cook at the stove (you get a Questionable meal) -> Night
-##   Night:     give the meal to the Guide (Menu > Items, while facing him);
+##   Night:     show the meal to the Guide (key items pop-up, Q / X / Square, while
+##              facing him); he takes it
 ##              only then can you sleep
 ##              sleep on the couch -> day 2, Morning
 ## Every day after that:
@@ -32,7 +33,8 @@ func _ready() -> void:
 	%Stove.used.connect(_on_stove_used)
 	%Couch.used.connect(_on_couch_used)
 	%Guide.used.connect(_on_guide_used)
-	%Guide.given.connect(_on_guide_given)
+	%Guide.shown.connect(_on_guide_shown)
+	%Guide.given.connect(_on_guide_shown)
 	_play_welcome()
 
 
@@ -87,8 +89,9 @@ func _on_guide_used(_player: Player) -> void:
 		%Guide.say(FirstDayText.GUIDE_NIGHT)
 
 
-## You picked an item on the Items page while facing the Guide (and said Yes).
-func _on_guide_given(item: String, _player: Player) -> void:
+## You showed the Guide a key item (key items pop-up) or gave him a regular item
+## (Menu > Items) and said Yes. On day 1 he takes the meal; anything else he doesn't.
+func _on_guide_shown(item: String, _player: Player) -> void:
 	if item == MEAL and _is_first_day() and not _get_flag(GAVE_MEAL):
 		Inventory.remove(MEAL)
 		_set_flag(GAVE_MEAL)

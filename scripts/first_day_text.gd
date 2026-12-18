@@ -52,14 +52,14 @@ const GUIDE_MORNING := ["There should be something to cook in the back of the fr
 const GUIDE_AFTERNOON := [""]
 
 ## Night, talking to them before you've given them the meal: tell them to give it
-## (Menu > Items, pick the meal while facing them).
+## (key items pop-up: Q / X / Square, pick the meal while facing them).
 const GUIDE_NIGHT_GIVE_IT := [""]
 
-## When you give them the Questionable meal from the Items page.
+## When you show them the Questionable meal (key items pop-up). They take it.
 ## The meal is taken away. After this you can sleep on the couch.
 const GUIDE_GOT_MEAL := [""]
 
-## When you give them anything else on day 1 (they don't take it).
+## When you show or give them anything else on day 1 (they don't take it).
 const GUIDE_NOT_THAT := [""]
 
 ## Night, after you gave them the meal: tell them to sleep on the couch.

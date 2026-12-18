@@ -35,18 +35,11 @@ const ITEMS := {
 	"questionable_ingredients": {
 		"name": "Questionable ingredients",
 		"description": "",
-		"key": false,
+		"key": true,
 	},
 	"questionable_meal": {
 		"name": "Questionable meal",
 		"description": "",
-		"key": false,
-	},
-	# TEMPORARY: a key item to test the key items pop-up with (K in Ian's house gives it).
-	# Delete this when the first real key item exists.
-	"test_key_item": {
-		"name": "Test key item",
-		"description": "Only here for testing. Press K in Ian's house to get one.",
 		"key": true,
 	},
 }

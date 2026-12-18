@@ -116,7 +116,7 @@ New project, starting fresh. The previous attempts are kept on the
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
   +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
-  -> Night; Night: give the Guide the meal from Menu > Items (flag gave_guide_meal), then sleep on
+  -> Night; Night: show the Guide the meal from the key items pop-up, he takes it (flag gave_guide_meal), then sleep on
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
   morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
@@ -157,6 +157,8 @@ New project, starting fresh. The previous attempts are kept on the
   next to GameClock's; every change saves "items" into SaveManager.current_slot.
 - ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key}} for every item.
   Data file for Creech to write in. key = true: key item (shown to people), false: regular (used/given).
+  Questionable ingredients and Questionable meal are key items (Creech's call). A room script's
+  `shown` handler can still take a key item away (the Guide takes the meal).
 - game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
   Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
   closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
@@ -173,8 +175,7 @@ New project, starting fresh. The previous attempts are kept on the
   Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
-  ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day),
-  K = get "test_key_item" (TEMPORARY entry in item_data.gd; delete both when a real key item exists).
+  ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
   menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
@@ -209,8 +210,9 @@ New project, starting fresh. The previous attempts are kept on the
   show (key items) / give (regular items, gifts) to an NPC, replacing the day-1 auto-take of the meal;
   Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
-- Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
-  cooking ingredients for effects/gifts.
+- Next: fridge storage (put items in, they change overnight, e.g. cold drinks);
+  cooking ingredients for effects/gifts. The stove will accept items from the fridge or your
+  pockets and turn them into something else (Creech's plan).
 - Next for the first day: Guide portrait art; a fade to black when sleeping.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
