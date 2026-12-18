@@ -70,7 +70,7 @@ const FRIDGE_ASK := "Clean the fridge?"
 const FRIDGE_CLEAN := [
 	"You spend the morning cleaning the biohazard that is Ian's old fridge.",
 	"You feel a sense of accomplishment.",
-	"You recieve \"questionable ingredients\"",
+	"You receive \"questionable ingredients\"",
 ]
 ## Picked No (still Morning).
 const FRIDGE_NO := []
@@ -89,8 +89,11 @@ const FRIDGE_STORE_NO := []
 ## Day 1 morning: the fridge comes first.
 const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 
-## Any other morning or afternoon. Yes gives you a Questionable meal and (except on
-## day 1) costs 1 part of the day.
+## Any other morning or afternoon, without Questionable ingredients.
+const STOVE_NO_INGREDIENTS := ["You don't have anything to cook."]
+
+## Any other morning or afternoon, with Questionable ingredients. Yes uses them up,
+## gives you a Questionable meal and (except on day 1) costs 1 part of the day.
 const STOVE_ASK := "Cook something?"
 ## Picked Yes.
 const STOVE_COOK := [
