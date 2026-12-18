@@ -29,7 +29,9 @@ const GUIDE_NIGHT := [""]
 # --- Fridge ---
 
 ## Morning: cleaning the fridge. When this closes, it becomes Afternoon.
-const FRIDGE_CLEAN := [""]
+const FRIDGE_CLEAN := [
+	"You scrub the fridge clean",
+	""]
 
 ## Afternoon or Night: the fridge is already clean.
 const FRIDGE_DONE := [""]
