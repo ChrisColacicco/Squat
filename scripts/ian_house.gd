@@ -6,6 +6,9 @@ extends Node2D
 ## The Camera2D sits in the middle of the room (it fits on one screen).
 
 func _unhandled_input(event: InputEvent) -> void:
+	# While a text box is open, it gets the keys instead.
+	if Dialogue.is_open():
+		return
 	# TEMPORARY: Esc goes back to the main menu until there's a pause menu.
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

@@ -40,3 +40,8 @@ texture = ExtResource("6_hair")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_feet")
+
+[node name="InteractRay" type="RayCast2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(0, -3)
+target_position = Vector2(0, 12)

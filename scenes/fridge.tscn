@@ -1,11 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/furniture.gd" id="2_script"]
 [ext_resource type="Texture2D" path="res://assets/furniture/fridge.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(16, 12)
 
 [node name="Fridge" type="StaticBody2D"]
+script = ExtResource("2_script")
+lines = Array[String](["It's empty. Classic Ian.", "Wait, there's a note: \"Don't eat my yogurt.\" There is no yogurt."])
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")
