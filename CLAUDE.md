@@ -110,14 +110,16 @@ New project, starting fresh. The previous attempts are kept on the
   Sprite2Ds like the Player. @export display_name (red name in the box), portrait (id in
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
   name + portrait. Same `used` signal takeover as Furniture.
-- First day = tutorial (scripts/first_day.gd on the FirstDay node in ian_house): on day 1,
-  Morning: clean the fridge -> Afternoon; Afternoon: cook at the stove -> Night; Night: sleep on
-  the couch -> day 2. The step comes from GameClock (day 1 + time of day), so nothing extra is saved.
-  The Guide's lines change with the time of day. From day 2 everything uses its normal Lines.
-  ALL tutorial text is in scripts/first_day_text.gd (class FirstDayText, const lists, Creech writes
-  them; one String = one text box). Guide name/portrait/look: on the Guide node in the Inspector.
-  Fridge (morning) and stove (afternoon): _LOOK lines, then a Yes/No _ASK question (Dialogue.ask);
-  Yes = _CLEAN/_COOK lines + time passes, No = _NO lines and nothing changes.
+- first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
+  (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No)
+  -> Afternoon; Afternoon: cook at the stove; Night: sleep on the couch -> day 2.
+  Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
+  morning/afternoon (day 1 morning: "clean the fridge first"), too tired at night; couch = look
+  in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
+  The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
+  ALL this text is in scripts/first_day_text.gd (class FirstDayText). Lists = text boxes (one String
+  per box, [] = nothing), _ASK = a Yes/No question (Dialogue.ask). Guide name/portrait/look: on the
+  Guide node in the Inspector.
 - Autoload Dialogue (scenes/dialogue_box.tscn + scripts/dialogue_box.gd, CanvasLayer 10): the in-game
   text box, same look as the cutscene box (%TextBox, %Portrait, %NameLabel in red, %Text, %NextArrow).
   Dialogue.say(lines): a line is a String or {"speaker": portrait id, "name": shown name, "text": ...};
