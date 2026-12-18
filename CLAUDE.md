@@ -116,6 +116,8 @@ New project, starting fresh. The previous attempts are kept on the
   The Guide's lines change with the time of day. From day 2 everything uses its normal Lines.
   ALL tutorial text is in scripts/first_day_text.gd (class FirstDayText, const lists, Creech writes
   them; one String = one text box). Guide name/portrait/look: on the Guide node in the Inspector.
+  Fridge (morning) and stove (afternoon): _LOOK lines, then a Yes/No _ASK question (Dialogue.ask);
+  Yes = _CLEAN/_COOK lines + time passes, No = _NO lines and nothing changes.
 - Autoload Dialogue (scenes/dialogue_box.tscn + scripts/dialogue_box.gd, CanvasLayer 10): the in-game
   text box, same look as the cutscene box (%TextBox, %Portrait, %NameLabel in red, %Text, %NextArrow).
   Dialogue.say(lines): a line is a String or {"speaker": portrait id, "name": shown name, "text": ...};

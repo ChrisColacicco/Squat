@@ -39,8 +39,12 @@ func _on_fridge_used(_player: Player) -> void:
 	if not _is_first_day():
 		Dialogue.say(%Fridge.lines)
 	elif GameClock.time_of_day == GameClock.TimeOfDay.MORNING:
-		await _say_and_wait(FirstDayText.FRIDGE_CLEAN)
-		GameClock.spend_time(1)  # Morning -> Afternoon
+		await _say_and_wait(FirstDayText.FRIDGE_LOOK)
+		if await _ask_yes_no(FirstDayText.FRIDGE_ASK):
+			await _say_and_wait(FirstDayText.FRIDGE_CLEAN)
+			GameClock.spend_time(1)  # Morning -> Afternoon
+		else:
+			Dialogue.say(FirstDayText.FRIDGE_NO)
 	else:
 		Dialogue.say(FirstDayText.FRIDGE_DONE)
 
@@ -53,8 +57,12 @@ func _on_stove_used(_player: Player) -> void:
 		GameClock.TimeOfDay.MORNING:
 			Dialogue.say(FirstDayText.STOVE_NOT_YET)
 		GameClock.TimeOfDay.AFTERNOON:
-			await _say_and_wait(FirstDayText.STOVE_COOK)
-			GameClock.spend_time(1)  # Afternoon -> Night
+			await _say_and_wait(FirstDayText.STOVE_LOOK)
+			if await _ask_yes_no(FirstDayText.STOVE_ASK):
+				await _say_and_wait(FirstDayText.STOVE_COOK)
+				GameClock.spend_time(1)  # Afternoon -> Night
+			else:
+				Dialogue.say(FirstDayText.STOVE_NO)
 		GameClock.TimeOfDay.NIGHT:
 			Dialogue.say(FirstDayText.STOVE_DONE)
 
@@ -76,3 +84,9 @@ func _say_and_wait(lines: Array) -> void:
 	Dialogue.say(lines)
 	if Dialogue.is_open():
 		await Dialogue.finished
+
+
+## Asks a Yes/No question and waits. Returns true for Yes.
+func _ask_yes_no(question: String) -> bool:
+	var answer: int = await Dialogue.ask(question, [FirstDayText.YES, FirstDayText.NO])
+	return answer == 0
