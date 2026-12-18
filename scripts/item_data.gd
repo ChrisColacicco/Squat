@@ -34,12 +34,12 @@ const NO_KEY_ITEMS := "You don't have any key items."
 const ITEMS := {
 	"questionable_ingredients": {
 		"name": "Questionable ingredients",
-		"description": "",
+		"description": "Some mystery ingredients. They've seen better days.",
 		"key": true,
 	},
 	"questionable_meal": {
 		"name": "Questionable meal",
-		"description": "",
+		"description": "A meal made using questionable ingredients. It smells funny...",
 		"key": true,
 	},
 }
