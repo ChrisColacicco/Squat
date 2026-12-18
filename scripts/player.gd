@@ -6,8 +6,11 @@ extends CharacterBody2D
 
 const SPEED := 80.0  # pixels per second (5 tiles a second)
 
+## How far in front of the player's feet the interact key reaches (pixels).
+const INTERACT_REACH := 12.0
+
 ## Which way the player is looking, snapped to 4 directions.
-## Not used yet; later it decides what the player talks to or picks up.
+## The interact key uses it to know what the player is facing.
 var facing := Vector2.DOWN
 
 
@@ -34,4 +37,16 @@ func _physics_process(_delta: float) -> void:
 			facing = Vector2(signf(dir.x), 0)
 		else:
 			facing = Vector2(0, signf(dir.y))
+		# Point the InteractRay the way we're facing.
+		%InteractRay.target_position = facing * INTERACT_REACH
 	move_and_slide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Interact = E, Space, or the bottom controller button (Project Settings > Input Map).
+	if event.is_action_pressed("interact"):
+		%InteractRay.force_raycast_update()
+		var thing: Object = %InteractRay.get_collider()
+		# Anything with an interact() function can be used (furniture now, NPCs later).
+		if thing != null and thing.has_method("interact"):
+			thing.interact(self)

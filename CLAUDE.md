@@ -95,9 +95,10 @@ New project, starting fresh. The previous attempts are kept on the
   fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
   The root has Y Sort on, so the player is drawn behind/in front of furniture by their feet position.
   Furniture: Fridge, Stove, Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
-- Furniture scenes (scenes/fridge.tscn etc.): StaticBody2D with origin at the bottom centre (like the
+- Furniture scenes (scenes/fridge.tscn etc.): StaticBody2D (script furniture.gd, class Furniture) with origin at the bottom centre (like the
   player's feet), a Sprite2D (centered off, offset = -width/2, -height) and a 12 px tall
   CollisionShape2D along the bottom, so you can walk up close but not through.
+  @export description (set per scene in the Inspector); interact(player) prints it (for now).
   Art in assets/furniture/ (fridge 16x32, stove 16x16, couch 32x16). Sources are Creech's Aseprite
   files in art_src/ (not used by the game): export a PNG from Aseprite into assets/furniture/.
 - Tiles: assets/tiles/house_tiles.png (one row of 16x16 tiles: 0 floor, 1 floor_worn, 2 wall,
@@ -106,6 +107,9 @@ New project, starting fresh. The previous attempts are kept on the
 - player.tscn (class Player, CharacterBody2D): origin at the feet. Look (Node2D at y -16) holds
   Sprite2Ds %Skin %Face %Pants %Shirt %Hair; small 10x6 CollisionShape2D at the feet.
   Reads its appearance from SaveManager.current_slot. SPEED 80 px/s; var facing (4 directions).
+  %InteractRay (RayCast2D at the feet) points INTERACT_REACH (12 px) the way you face. Pressing
+  "interact" calls interact(player) on whatever the ray hits, if it has that function
+  (furniture now, NPCs later).
 - Autoload GameClock (scripts/game_clock.gd): day (1 = START_DATE) and time_of_day
   (enum TimeOfDay MORNING, AFTERNOON, NIGHT). Actions cost time: spend_time(cost) returns false
   if it's too late (nothing moves past Night); can_spend(cost); next_day() = sleep, back to Morning.
@@ -115,7 +119,8 @@ New project, starting fresh. The previous attempts are kept on the
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
-- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad.
+- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
+  interact = E, Space, controller bottom button (A / Cross).
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -138,10 +143,10 @@ New project, starting fresh. The previous attempts are kept on the
   Continue greyed out when there are no saves; intro cutscene after the character creator;
   speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player;
   GameClock (morning/afternoon/night) with the date and time shown on screen, saved when it changes;
-  fridge, stove and couch in Ian's house (solid, nothing to use yet).
+  fridge, stove and couch in Ian's house (solid); interact key (prints the furniture's description).
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
-- Next for furniture: an interact key (press it facing the fridge/stove/couch); then the stove
-  costs 1 part of the day; a bed to sleep.
+- Next for furniture: show the description in an on-screen text box instead of printing it;
+  then the stove costs 1 part of the day; a bed to sleep.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
