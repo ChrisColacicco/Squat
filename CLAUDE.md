@@ -149,16 +149,20 @@ New project, starting fresh. The previous attempts are kept on the
   (reads "day" and "time_of_day"). spend_time() and next_day() save day + time_of_day into
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
 - Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
-  add(id), remove(id) -> bool, has(id), count(id), item_name(id) from ITEM_NAMES (add new items
-  there). Signal changed. load_from_save(data) next to GameClock's; every change saves "items"
-  into SaveManager.current_slot. No inventory screen yet.
+  add(id), remove(id) -> bool, has(id), count(id), item_name(id), item_description(id), is_key_item(id),
+  kinds(key_items) = the different ids carried (regular or key). Signal changed. load_from_save(data)
+  next to GameClock's; every change saves "items" into SaveManager.current_slot.
+- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key}} for every item.
+  Data file for Creech to write in. key = true: key item (shown to people), false: regular (used/given).
 - game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
   Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
   closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
   Panel) with %Title, %MainButtons (%ItemsButton %SettingsButton %SaveButton %QuitButton, 120 px)
   and %QuitButtons ("Quit to...": %TitleScreenButton, %DesktopButton, %QuitBackButton). Quit always
   offers both title screen AND desktop (Creech's rule). Esc on Quit to... = Back.
-  Items/Settings/Save are disabled until built.
+  %ItemsButton opens %ItemsPage: %ItemList (a button per regular item, "Name x2"), %NoItemsLabel,
+  %ItemDescription (description of the selected item), %ItemsBackButton; Esc = Back.
+  Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).

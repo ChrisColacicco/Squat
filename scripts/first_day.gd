@@ -17,7 +17,7 @@ extends Node
 ## This node takes over those objects (their `used` signals).
 ## All the words are in first_day_text.gd.
 
-## The items for cooking (see Inventory.ITEM_NAMES): cleaning the fridge on day 1 gives
+## The items for cooking (see item_data.gd): cleaning the fridge on day 1 gives
 ## you INGREDIENTS; the stove turns INGREDIENTS into a MEAL.
 const INGREDIENTS := "questionable_ingredients"
 const MEAL := "questionable_meal"
