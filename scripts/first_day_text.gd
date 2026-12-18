@@ -68,7 +68,8 @@ const FRIDGE_STORE_NO := []
 ## Day 1 morning: the fridge comes first.
 const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 
-## Any other morning or afternoon. Yes gives you a Questionable meal.
+## Any other morning or afternoon. Yes gives you a Questionable meal and (except on
+## day 1) costs 1 part of the day.
 const STOVE_ASK := "Cook something?"
 ## Picked Yes.
 const STOVE_COOK := [

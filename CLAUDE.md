@@ -115,7 +115,8 @@ New project, starting fresh. The previous attempts are kept on the
   -> Afternoon; Afternoon: cook at the stove (+1 questionable_meal), talk to the Guide with the meal
   (it's taken) -> Night; Night: sleep on the couch -> day 2.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon (day 1 morning: "clean the fridge first"), too tired at night; couch = look
+  morning/afternoon, costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
+  first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
   ALL this text is in scripts/first_day_text.gd (class FirstDayText). Lists = text boxes (one String

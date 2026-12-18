@@ -6,7 +6,8 @@ extends Node
 ##   Night:     sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
-##   Stove:  cook in the morning/afternoon (a Questionable meal), too tired at night
+##   Stove:  cook in the morning/afternoon (a Questionable meal, costs 1 part of the day),
+##           too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
 ## Which step you're on comes from GameClock (day + time of day), so it's saved for free.
 ## This node takes over those objects (their `used` signals).
@@ -72,7 +73,11 @@ func _on_stove_used(_player: Player) -> void:
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
 	elif await _ask_yes_no(FirstDayText.STOVE_ASK):
 		Inventory.add(MEAL)
-		Dialogue.say(FirstDayText.STOVE_COOK)
+		await _say_and_wait(FirstDayText.STOVE_COOK)
+		# Cooking costs 1 part of the day, except on day 1: then time moves on when you
+		# give the meal to the Guide (that teaches the inventory and giving items).
+		if not _is_first_day():
+			GameClock.spend_time(1)
 	else:
 		Dialogue.say(FirstDayText.STOVE_NO)
 
