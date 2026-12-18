@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/fridge.tscn" id="5_fridge"]
 [ext_resource type="PackedScene" path="res://scenes/stove.tscn" id="6_stove"]
 [ext_resource type="PackedScene" path="res://scenes/couch.tscn" id="7_couch"]
+[ext_resource type="PackedScene" path="res://scenes/npc.tscn" id="8_npc"]
 
 [node name="IanHouse" type="Node2D"]
 y_sort_enabled = true
@@ -36,6 +37,17 @@ position = Vector2(40, 64)
 
 [node name="Couch" parent="." instance=ExtResource("7_couch")]
 position = Vector2(256, 64)
+
+[node name="Guide" parent="." instance=ExtResource("8_npc")]
+unique_name_in_owner = true
+position = Vector2(296, 112)
+lines = Array[String]([""])
+appearance = {
+"hair": "liberty_spikes",
+"pants": "tartan",
+"shirt": "band_tee",
+"skin": 3
+}
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(192, 196)
