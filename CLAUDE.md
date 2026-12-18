@@ -119,10 +119,9 @@ New project, starting fresh. The previous attempts are kept on the
   -> Night; Night: show the Guide the meal from the key items pop-up, he takes it (flag gave_guide_meal), then sleep on
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove (morning/afternoon) =
-  "Cook what?" picker of everything you carry (+ "Nothing"); never cooks by itself. Items in
-  STOVE_RECIPES (first_day.gd, id -> result) get STOVE_CONFIRM_ASK, then Yes turns them into the
-  result and costs 1 part of the day; others say STOVE_CANT_COOK (no time spent). Carrying nothing =
-  STOVE_NO_INGREDIENTS. Day 1 morning: "clean the fridge first"; too tired at night; couch = look
+  "Cook what?" picker of the cookable items you carry (+ "Nothing"); never cooks by itself.
+  STOVE_CONFIRM_ASK, then Yes turns the item into its cooks_into item and costs 1 part of the day.
+  Nothing cookable = STOVE_NO_INGREDIENTS. Day 1 morning: "clean the fridge first"; too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
   Welcome: day 1 morning, 0.5 s after the room opens, GUIDE_WELCOME -> WELCOME_EXPLAIN (narration)
@@ -155,9 +154,11 @@ New project, starting fresh. The previous attempts are kept on the
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
 - Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
   add(id), remove(id) -> bool, has(id), count(id), item_name(id), item_description(id), is_key_item(id),
+  is_cookable(id), cooks_into(id), is_storable(id),
   kinds(key_items) = the different ids carried (regular or key). Signal changed. load_from_save(data)
   next to GameClock's; every change saves "items" into SaveManager.current_slot.
-- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key}} for every item.
+- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key, cookable, cooks_into,
+  storable}} for every item (cookable/storable left out = false).
   Data file for Creech to write in. key = true: key item (shown to people), false: regular (used/given).
   Questionable ingredients and Questionable meal are key items (Creech's call). A room script's
   `shown` handler can still take a key item away (the Guide takes the meal).

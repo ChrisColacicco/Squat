@@ -58,6 +58,21 @@ func is_key_item(id: String) -> bool:
 	return _info(id).get("key", false)
 
 
+## true if the stove can cook it (see item_data.gd).
+func is_cookable(id: String) -> bool:
+	return _info(id).get("cookable", false)
+
+
+## What the item turns into when cooked ("" if nothing).
+func cooks_into(id: String) -> String:
+	return _info(id).get("cooks_into", "")
+
+
+## true if it can be put in the fridge.
+func is_storable(id: String) -> bool:
+	return _info(id).get("storable", false)
+
+
 ## The different items carried (each id once), in the order they were picked up.
 ## key_items: true = only key items, false = only regular items.
 func kinds(key_items: bool) -> Array[String]:
