@@ -8,7 +8,7 @@ size = Vector2(16, 12)
 
 [node name="Stove" type="StaticBody2D"]
 script = ExtResource("2_script")
-description = "A grimy old stove. Smells like burnt toast."
+lines = Array[String](["A grimy old stove. Smells like burnt toast."])
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")

@@ -8,7 +8,7 @@ size = Vector2(16, 12)
 
 [node name="Fridge" type="StaticBody2D"]
 script = ExtResource("2_script")
-description = "It's empty. Classic Ian."
+lines = Array[String](["It's empty. Classic Ian.", "Wait, there's a note: \"Don't eat my yogurt.\" There is no yogurt."])
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")

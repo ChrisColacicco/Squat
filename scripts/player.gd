@@ -29,6 +29,10 @@ func set_appearance(appearance: Dictionary) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# Stand still while a text box is open.
+	if Dialogue.is_open():
+		velocity = Vector2.ZERO
+		return
 	# get_vector gives a direction of length 1 (or 0), so diagonals aren't faster.
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = dir * SPEED
@@ -44,9 +48,13 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Interact = E, Space, or the bottom controller button (Project Settings > Input Map).
+	if Dialogue.is_open():
+		return  # the text box uses the interact key to go to the next line
 	if event.is_action_pressed("interact"):
 		%InteractRay.force_raycast_update()
 		var thing: Object = %InteractRay.get_collider()
 		# Anything with an interact() function can be used (furniture now, NPCs later).
 		if thing != null and thing.has_method("interact"):
+			# Mark the key press as used, so it doesn't also skip the first line of text.
+			get_viewport().set_input_as_handled()
 			thing.interact(self)
