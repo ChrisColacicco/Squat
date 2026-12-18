@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/fridge.tscn" id="5_fridge"]
 [ext_resource type="PackedScene" path="res://scenes/stove.tscn" id="6_stove"]
 [ext_resource type="PackedScene" path="res://scenes/couch.tscn" id="7_couch"]
+[ext_resource type="PackedScene" path="res://scenes/npc.tscn" id="8_npc"]
+[ext_resource type="Script" path="res://scripts/first_day.gd" id="9_firstday"]
 
 [node name="IanHouse" type="Node2D"]
 y_sort_enabled = true
@@ -29,16 +31,33 @@ tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0, 
 tile_set = ExtResource("2_tiles")
 
 [node name="Fridge" parent="." instance=ExtResource("5_fridge")]
+unique_name_in_owner = true
 position = Vector2(24, 64)
 
 [node name="Stove" parent="." instance=ExtResource("6_stove")]
+unique_name_in_owner = true
 position = Vector2(40, 64)
 
 [node name="Couch" parent="." instance=ExtResource("7_couch")]
+unique_name_in_owner = true
 position = Vector2(256, 64)
+
+[node name="Guide" parent="." instance=ExtResource("8_npc")]
+unique_name_in_owner = true
+position = Vector2(296, 112)
+lines = Array[String]([""])
+appearance = {
+"hair": "liberty_spikes",
+"pants": "tartan",
+"shirt": "band_tee",
+"skin": 3
+}
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(192, 196)
+
+[node name="FirstDay" type="Node" parent="."]
+script = ExtResource("9_firstday")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(192, 112)

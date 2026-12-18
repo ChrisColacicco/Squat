@@ -96,14 +96,26 @@ New project, starting fresh. The previous attempts are kept on the
   ColorRect #1A1420), Floor (TileMapLayer, paint it in the editor's TileMap tab), Player, Camera2D
   fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
   The root has Y Sort on, so the player is drawn behind/in front of furniture by their feet position.
-  Furniture: Fridge, Stove, Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
+  Furniture: %Fridge, %Stove, %Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
+  %Guide (npc.tscn): the tutorial NPC. FirstDay (Node, scripts/first_day.gd): the day 1 tutorial.
 - Furniture scenes (scenes/fridge.tscn etc.): StaticBody2D (script furniture.gd, class Furniture) with origin at the bottom centre (like the
   player's feet), a Sprite2D (centered off, offset = -width/2, -height) and a 12 px tall
   CollisionShape2D along the bottom, so you can walk up close but not through.
   @export lines (Array[String], set per scene in the Inspector); interact(player) shows them with
-  Dialogue.say(lines).
+  Dialogue.say(lines), unless a room script is connected to its `used(player)` signal, then it
+  emits that instead (the room decides what happens).
   Art in assets/furniture/ (fridge 16x32, stove 16x16, couch 32x16). Sources are Creech's Aseprite
   files in art_src/ (not used by the game): export a PNG from Aseprite into assets/furniture/.
+- npc.tscn (class Npc, StaticBody2D): a person you talk to. Origin at the feet; Look with stacked
+  Sprite2Ds like the Player. @export display_name (red name in the box), portrait (id in
+  assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
+  name + portrait. Same `used` signal takeover as Furniture.
+- First day = tutorial (scripts/first_day.gd on the FirstDay node in ian_house): on day 1,
+  Morning: clean the fridge -> Afternoon; Afternoon: cook at the stove -> Night; Night: sleep on
+  the couch -> day 2. The step comes from GameClock (day 1 + time of day), so nothing extra is saved.
+  The Guide's lines change with the time of day. From day 2 everything uses its normal Lines.
+  ALL tutorial text is in scripts/first_day_text.gd (class FirstDayText, const lists, Creech writes
+  them; one String = one text box). Guide name/portrait/look: on the Guide node in the Inspector.
 - Autoload Dialogue (scenes/dialogue_box.tscn + scripts/dialogue_box.gd, CanvasLayer 10): the in-game
   text box, same look as the cutscene box (%TextBox, %Portrait, %NameLabel in red, %Text, %NextArrow).
   Dialogue.say(lines): a line is a String or {"speaker": portrait id, "name": shown name, "text": ...};
@@ -152,10 +164,11 @@ New project, starting fresh. The previous attempts are kept on the
   speaker portraits in the cutscene text box; first playable room (Ian's house) with a walking player;
   GameClock (morning/afternoon/night) with the date and time shown on screen, saved when it changes;
   fridge, stove and couch in Ian's house (solid); interact key; in-game text box
-  (Dialogue autoload) that shows the furniture's lines.
+  (Dialogue autoload) that shows the furniture's lines; Guide NPC + first-day tutorial flow
+  (fridge, stove, couch), text left blank for Creech to write.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
-- Next: a first NPC to talk to (uses Dialogue with a portrait + name); the stove costs 1 part of
-  the day; a bed to sleep.
+- Next for the first day: Guide portrait art; maybe the Guide talks first when you arrive;
+  a fade to black when sleeping; what the stove/couch do after day 1.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
