@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, gave_guide_meal, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -112,10 +112,11 @@ New project, starting fresh. The previous attempts are kept on the
   name + portrait. Same `used` signal takeover as Furniture.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
-  +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal), talk to the Guide with the meal
-  (it's taken) -> Night; Night: sleep on the couch -> day 2.
+  +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
+  -> Night; Night: talk to the Guide with the meal (it's taken, flag gave_guide_meal), then sleep on
+  the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
+  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
   first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.

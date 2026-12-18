@@ -51,11 +51,11 @@ const GUIDE_MORNING := ["There should be something to cook in the back of the fr
 ## Afternoon, without a meal: tell them to cook something at the stove.
 const GUIDE_AFTERNOON := [""]
 
-## Afternoon, carrying a Questionable meal: you give it to them.
-## The meal is taken away, and when this closes it becomes Night.
+## Carrying a Questionable meal (after cooking it's Night): you give it to them.
+## The meal is taken away. After this you can sleep on the couch.
 const GUIDE_GOT_MEAL := [""]
 
-## Night: tell them to sleep on the couch.
+## Night, after you gave them the meal: tell them to sleep on the couch.
 const GUIDE_NIGHT := [""]
 
 
@@ -93,7 +93,7 @@ const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 const STOVE_NO_INGREDIENTS := ["You don't have anything to cook."]
 
 ## Any other morning or afternoon, with Questionable ingredients. Yes uses them up,
-## gives you a Questionable meal and (except on day 1) costs 1 part of the day.
+## gives you a Questionable meal and costs 1 part of the day (day 1: Afternoon -> Night).
 const STOVE_ASK := "Cook something?"
 ## Picked Yes.
 const STOVE_COOK := [
@@ -114,7 +114,10 @@ const COUCH_LOOK := [
 	"The couch is covered in cigarette holes and mystery stains. If it could talk you would not want to hear the stories it has to tell...",
 ]
 
-## Every night.
+## Day 1 night, before you've given the Guide the meal.
+const COUCH_GIVE_MEAL_FIRST := ["You should give him the food first."]
+
+## Every night (day 1: after giving the Guide the meal).
 const COUCH_ASK := "Clean the couch and go to sleep?"
 ## Picked Yes. When this closes, it's the next morning.
 const COUCH_SLEEP := ["You clean the couch as best as you can and go to sleep."]
