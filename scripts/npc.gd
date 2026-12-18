@@ -10,7 +10,11 @@ extends StaticBody2D
 ##   Lines        - what they say, one text box per line
 ##   Appearance   - skin (0-5), hair, shirt, pants (ids from CharacterParts)
 ##
-## A room script can replace Lines while you play (the first day does this).
+## A room script can take over what they say by connecting to the `used` signal
+## (first_day.gd does this on day 1). With nothing connected, they say their Lines.
+
+## Sent when the player talks to them, if a room script is listening.
+signal used(player: Player)
 
 @export var display_name := ""
 @export var portrait := ""
@@ -26,8 +30,11 @@ func _ready() -> void:
 	%Pants.texture = CharacterParts.texture("pants", look.pants)
 
 
-func interact(_player: Player) -> void:
-	say(lines)
+func interact(player: Player) -> void:
+	if used.get_connections().is_empty():
+		say(lines)
+	else:
+		used.emit(player)
 
 
 ## Says some lines with this NPC's name and portrait.
