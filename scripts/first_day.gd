@@ -145,23 +145,33 @@ func _on_stove_used(_player: Player) -> void:
 	if _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
 		return
-	# Everything cookable you carry (key items and regular items), each kind once.
+	# Everything cookable you carry, then everything cookable in the fridge, each kind once.
 	# (cookable / cooks_into are set per item in item_data.gd)
-	var choices: Array[String] = Inventory.kinds(true)
-	choices.append_array(Inventory.kinds(false))
-	choices = choices.filter(Inventory.is_cookable)
-	if choices.is_empty():
+	var pocket_items: Array[String] = Inventory.kinds(true)
+	pocket_items.append_array(Inventory.kinds(false))
+	pocket_items = pocket_items.filter(Inventory.is_cookable)
+	var fridge_items: Array[String] = Inventory.fridge_kinds().filter(Inventory.is_cookable)
+	if pocket_items.is_empty() and fridge_items.is_empty():
 		Dialogue.say(FirstDayText.STOVE_NO_INGREDIENTS)
 		return
-	var names: Array = choices.map(Inventory.item_name)
+	var names: Array = []
+	for id in pocket_items:
+		names.append(Inventory.item_name(id))
+	for id in fridge_items:
+		names.append(Inventory.item_name(id) + FirstDayText.STOVE_IN_FRIDGE)
 	names.append(FirstDayText.STOVE_NOTHING)
 	var picked: int = await Dialogue.ask(FirstDayText.STOVE_PICK_ASK, names)
-	if picked >= choices.size():
+	if picked >= pocket_items.size() + fridge_items.size():
 		return  # Nothing
-	var item := choices[picked]
+	var from_fridge := picked >= pocket_items.size()
+	var item := fridge_items[picked - pocket_items.size()] if from_fridge else pocket_items[picked]
 	var question := FirstDayText.STOVE_CONFIRM_ASK.format({"item": Inventory.item_name(item)})
 	if await _ask_yes_no(question):
-		Inventory.remove(item)
+		# Used up from where it was; what you cook goes in your pockets.
+		if from_fridge:
+			Inventory.remove_from_fridge(item)
+		else:
+			Inventory.remove(item)
 		Inventory.add(Inventory.cooks_into(item))
 		await _say_and_wait(FirstDayText.STOVE_COOK)
 		GameClock.spend_time(1)  # cooking costs 1 part of the day

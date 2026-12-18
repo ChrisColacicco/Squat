@@ -100,6 +100,16 @@ func take_out(id: String) -> bool:
 	return true
 
 
+## Takes one of the item out of the fridge and throws it away (e.g. the stove used it).
+func remove_from_fridge(id: String) -> bool:
+	if id not in fridge:
+		return false
+	fridge.erase(id)
+	_save()
+	changed.emit()
+	return true
+
+
 ## The different items in the fridge (each id once).
 func fridge_kinds() -> Array[String]:
 	var result: Array[String] = []

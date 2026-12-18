@@ -119,6 +119,9 @@ const STOVE_NO_INGREDIENTS := ["You don't have anything to cook."]
 ## item_data.gd). The choices are those items, plus STOVE_NOTHING at the end (Esc picks it too).
 const STOVE_PICK_ASK := "Cook what?"
 const STOVE_NOTHING := "Nothing"
+## Added after the name of a choice that's in the fridge (cookable things in the fridge
+## are listed after the ones you carry).
+const STOVE_IN_FRIDGE := " (fridge)"
 
 ## You picked something. Always asked, so you never spend time by accident.
 ## {item} = the item's name. Yes uses it up, gives you what it turns into and costs

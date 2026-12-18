@@ -120,7 +120,8 @@ New project, starting fresh. The previous attempts are kept on the
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = FRIDGE_IS_CLEAN + "Put something in / Take something out / Nothing"
   (pickers of storable items you carry / what's in the fridge; no time cost); stove (morning/afternoon) =
-  "Cook what?" picker of the cookable items you carry (+ "Nothing"); never cooks by itself.
+  "Cook what?" picker of the cookable items you carry, then cookable items in the fridge (name +
+  STOVE_IN_FRIDGE), + "Nothing"; never cooks by itself. The result goes in your pockets.
   STOVE_CONFIRM_ASK, then Yes turns the item into its cooks_into item and costs 1 part of the day.
   Nothing cookable = STOVE_NO_INGREDIENTS. Day 1 morning: "clean the fridge first"; too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
@@ -156,7 +157,8 @@ New project, starting fresh. The previous attempts are kept on the
 - Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
   add(id), remove(id) -> bool, has(id), count(id), item_name(id), item_description(id), is_key_item(id),
   is_cookable(id), cooks_into(id), is_storable(id). fridge = Array of ids in Ian's fridge (saved as
-  "fridge"); store(id) / take_out(id) move one between pockets and fridge; fridge_kinds().
+  "fridge"); store(id) / take_out(id) move one between pockets and fridge; remove_from_fridge(id);
+  fridge_kinds().
   kinds(key_items) = the different ids carried (regular or key). Signal changed. load_from_save(data)
   next to GameClock's; every change saves "items" into SaveManager.current_slot.
 - ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key, cookable, cooks_into,
@@ -216,8 +218,7 @@ New project, starting fresh. The previous attempts are kept on the
   Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
 - Next: fridge items change overnight (e.g. cold drinks);
-  cooking ingredients for effects/gifts. The stove will accept items from the fridge or your
-  pockets and turn them into something else (Creech's plan).
+  more cookable items / recipes for effects and gifts.
 - Next for the first day: Guide portrait art; a fade to black when sleeping.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
