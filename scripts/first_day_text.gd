@@ -23,6 +23,26 @@ const YES := "Yes"
 const NO := "No"
 
 
+# --- The Guide welcomes you (day 1, as soon as you arrive in the house, only once) ---
+
+## The Guide talks first.
+const GUIDE_WELCOME := [
+	"Hey, what the hell are you doing in here? You can't just bust in here like you own the place! I have rights you know! You got a warrant?!",
+]
+
+## Narration in between (no name or portrait).
+const WELCOME_EXPLAIN := [
+	"You explain the situation and who you are to the strange man.",
+]
+
+## The Guide again.
+const GUIDE_WELCOME_2 := [
+	"Oh you're Ian's nephew {name}? The old man told me you would be coming by.",
+	"I was looking after the place for him while he was in the hospital.",
+	"*Gurgle* Damn I'm starving... you mind cooking something up for us to eat? I'm way too hungover to do anything useful.",
+]
+
+
 # --- The Guide on day 1, depending on the time of day ---
 
 ## Morning: tell the player to clean the fridge.
@@ -87,7 +107,7 @@ const STOVE_NIGHT := ["You're too tired to cook anything."]
 
 ## Every morning and afternoon.
 const COUCH_LOOK := [
-	"The couch is covered in cigarette holes. If it could talk you would not want to hear what it has to say.",
+	"The couch is covered in cigarette holes and mystery stains. If it could talk you would not want to hear the stories it has to tell...",
 ]
 
 ## Every night.

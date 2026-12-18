@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, items, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -119,6 +119,8 @@ New project, starting fresh. The previous attempts are kept on the
   first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
+  Welcome: day 1 morning, 0.5 s after the room opens, GUIDE_WELCOME -> WELCOME_EXPLAIN (narration)
+  -> GUIDE_WELCOME_2 play by themselves, once per save ("seen_guide_welcome" set when it ends).
   ALL this text is in scripts/first_day_text.gd (class FirstDayText). Lists = text boxes (one String
   per box, [] = nothing), _ASK = a Yes/No question (Dialogue.ask). Guide name/portrait/look: on the
   Guide node in the Inspector.
@@ -195,8 +197,7 @@ New project, starting fresh. The previous attempts are kept on the
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
 - Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
   cooking ingredients for effects/gifts.
-- Next for the first day: Guide portrait art; maybe the Guide talks first when you arrive;
-  a fade to black when sleeping; what the stove/couch do after day 1.
+- Next for the first day: Guide portrait art;   a fade to black when sleeping; what the stove/couch do after day 1.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
