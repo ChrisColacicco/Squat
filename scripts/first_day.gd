@@ -9,6 +9,8 @@ extends Node
 ##   Stove:  cook in the morning/afternoon (a Questionable meal, costs 1 part of the day),
 ##           too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
+## On day 1 morning, the Guide talks to you as soon as you arrive (once per save,
+## remembered as "seen_guide_welcome" in the save).
 ## Which step you're on comes from GameClock (day + time of day), so it's saved for free.
 ## This node takes over those objects (their `used` signals).
 ## All the words are in first_day_text.gd.
@@ -21,6 +23,26 @@ func _ready() -> void:
 	%Stove.used.connect(_on_stove_used)
 	%Couch.used.connect(_on_couch_used)
 	%Guide.used.connect(_on_guide_used)
+	_play_welcome()
+
+
+## The Guide's welcome, the first time you're in the house on day 1 morning.
+func _play_welcome() -> void:
+	if not (_is_first_day() and _is(GameClock.TimeOfDay.MORNING)):
+		return
+	if SaveManager.load_slot(SaveManager.current_slot).get("seen_guide_welcome", false):
+		return
+	# A short pause so the room is on screen first.
+	await get_tree().create_timer(0.5).timeout
+	await _guide_say_and_wait(FirstDayText.GUIDE_WELCOME)
+	await _say_and_wait(FirstDayText.WELCOME_EXPLAIN)
+	await _guide_say_and_wait(FirstDayText.GUIDE_WELCOME_2)
+	# Remember it, so it doesn't play again when you Continue.
+	var slot := SaveManager.current_slot
+	if slot != 0:
+		var data := SaveManager.load_slot(slot)
+		data["seen_guide_welcome"] = true
+		SaveManager.save_slot(slot, data)
 
 
 func _is_first_day() -> bool:
