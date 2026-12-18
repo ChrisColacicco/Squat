@@ -197,7 +197,7 @@ New project, starting fresh. The previous attempts are kept on the
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
 - Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
   cooking ingredients for effects/gifts.
-- Next for the first day: Guide portrait art;   a fade to black when sleeping; what the stove/couch do after day 1.
+- Next for the first day: Guide portrait art; a fade to black when sleeping.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
