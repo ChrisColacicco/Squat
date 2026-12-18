@@ -61,10 +61,12 @@ func _process(delta: float) -> void:
 	if not is_open():
 		return
 	# Type the line out a few letters at a time.
-	if %Text.visible_ratio < 1.0:
+	if not _done_typing():
 		_typed += LETTERS_PER_SECOND * delta
 		%Text.visible_characters = int(_typed)
-	var done_typing: bool = %Text.visible_ratio >= 1.0
+		if _typed >= %Text.text.length():
+			%Text.visible_characters = -1  # -1 = show everything
+	var done_typing := _done_typing()
 	%NextArrow.visible = done_typing and _choices.is_empty()
 	if done_typing and not _choices.is_empty() and not %Choices.visible:
 		_show_choices()
@@ -94,9 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _advance() -> void:
 	# Still typing: show the whole line at once.
-	if %Text.visible_ratio < 1.0:
-		_typed = %Text.get_total_character_count()
-		%Text.visible_ratio = 1.0
+	if not _done_typing():
+		%Text.visible_characters = -1  # -1 = show everything
 		return
 	if not _choices.is_empty():
 		return  # asking: wait for a choice
@@ -106,6 +107,14 @@ func _advance() -> void:
 	else:
 		%TextBox.hide()
 		finished.emit()
+
+
+## True when the whole line is showing.
+## (Counts the letters in the text itself. Label.visible_ratio isn't safe here: right after
+## the text changes it can say 1.0 before the Label has measured the new text, which made
+## every line stay invisible on Creech's PC.)
+func _done_typing() -> bool:
+	return %Text.visible_characters == -1 or %Text.visible_characters >= %Text.text.length()
 
 
 func _show_choices() -> void:

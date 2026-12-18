@@ -51,7 +51,6 @@ layout_mode = 2
 size_flags_vertical = 3
 text = "..."
 autowrap_mode = 2
-visible_characters_behavior = 1
 
 [node name="NextArrow" type="Label" parent="TextBox"]
 unique_name_in_owner = true
