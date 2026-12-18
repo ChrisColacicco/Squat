@@ -63,12 +63,13 @@ const GUIDE_NIGHT := [""]
 
 ## Day 1 morning: the dirty fridge, before the question.
 const FRIDGE_LOOK := [
-	"The fridge is disgusting. The smell of stale beer and the ghosts of rotten food permeate your nostrils. You feel like throwing up but you power through it.",
+	"The fridge is disgusting. The smell of stale beer and the ghosts of rotten food permeate your nostrils.",
 ]
 const FRIDGE_ASK := "Clean the fridge?"
 ## Picked Yes. When this closes, it becomes Afternoon.
 const FRIDGE_CLEAN := [
 	"You spend the morning cleaning the biohazard that is Ian's old fridge.",
+	"You feel like throwing up but you power through it.",
 	"You feel a sense of accomplishment.",
 	"You receive \"questionable ingredients\"",
 ]
@@ -98,7 +99,7 @@ const STOVE_ASK := "Cook something?"
 ## Picked Yes.
 const STOVE_COOK := [
 	"You cook up a questionable meal on the stove. It smells funky...",
-	"You receive 'Questionable meal'!",
+	"You receive \"Questionable meal\"!",
 ]
 ## Picked No.
 const STOVE_NO := []
@@ -115,8 +116,8 @@ const COUCH_LOOK := [
 ]
 
 ## Every night.
-const COUCH_ASK := "Clean the couch and go to sleep?"
+const COUCH_ASK := "Go to sleep?"
 ## Picked Yes. When this closes, it's the next morning.
-const COUCH_SLEEP := ["You clean the couch as best as you can and go to sleep."]
+const COUCH_SLEEP := ["You flip the cushions and go to sleep."]
 ## Picked No (still Night).
 const COUCH_NO := []
