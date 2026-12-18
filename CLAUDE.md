@@ -94,7 +94,7 @@ New project, starting fresh. The previous attempts are kept on the
   %Shirt %Hair. set_appearance(dict). Size it in multiples of 16x32.
 - ian_house.tscn (scripts/ian_house.gd): first game room, 24x14 tiles. Background (CanvasLayer -1,
   ColorRect #1A1420), Floor (TileMapLayer, paint it in the editor's TileMap tab), Player, Camera2D
-  fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
+  fixed at the room centre (the room fits on one screen). GameMenu is the last child.
   The root has Y Sort on, so the player is drawn behind/in front of furniture by their feet position.
   Furniture: %Fridge, %Stove, %Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
   %Guide (npc.tscn): the tutorial NPC. FirstDay (Node, scripts/first_day.gd): the day 1 tutorial.
@@ -149,11 +149,18 @@ New project, starting fresh. The previous attempts are kept on the
   add(id), remove(id) -> bool, has(id), count(id), item_name(id) from ITEM_NAMES (add new items
   there). Signal changed. load_from_save(data) next to GameClock's; every change saves "items"
   into SaveManager.current_slot. No inventory screen yet.
+- game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
+  Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
+  closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
+  Panel) with %ItemsButton %SettingsButton %SaveButton %QuitButton (120 px), %ConfirmPopup.
+  Quit asks, then goes to main_menu. Items/Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
+  menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
+  Planned: key_items = Q, X / Square (button 2).
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -180,6 +187,10 @@ New project, starting fresh. The previous attempts are kept on the
   (Dialogue autoload) that shows the furniture's lines; Guide NPC + first-day tutorial flow
   (fridge, stove, couch), text left blank for Creech to write.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
+- Next (menu, one step each): Items page (regular items); key items pop-up (X/Square, Q);
+  show (key items) / give (regular items, gifts) to an NPC, replacing the day-1 auto-take of the meal;
+  Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
+  Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
 - Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
   cooking ingredients for effects/gifts.
 - Next for the first day: Guide portrait art; maybe the Guide talks first when you arrive;
