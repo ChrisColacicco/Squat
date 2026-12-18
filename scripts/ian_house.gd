@@ -17,3 +17,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				print("Too late in the day for that. Time to sleep (press N).")
 		elif event.physical_keycode == KEY_N:
 			GameClock.next_day()
+		# TEMPORARY: K = get a test key item, to try the key items pop-up (Q / X / Square).
+		elif event.physical_keycode == KEY_K:
+			Inventory.add("test_key_item")

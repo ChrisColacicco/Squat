@@ -111,7 +111,8 @@ New project, starting fresh. The previous attempts are kept on the
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
   name + portrait. Same `used` signal takeover as Furniture. Giving: receive(item, player) asks
   ItemData.GIVE_ASK, then emits `given(item, player)` if a room script listens (it removes the item
-  itself if taken), else says ItemData.NOT_WANTED.
+  itself if taken), else says ItemData.NOT_WANTED. Showing: show_item(item, player) asks
+  ItemData.SHOW_ASK, then emits `shown(item, player)` if listened to, else ItemData.NOT_INTERESTED.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
   +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
@@ -166,14 +167,18 @@ New project, starting fresh. The previous attempts are kept on the
   %ItemDescription (description of the selected item), %ItemsBackButton; Esc = Back.
   Pressing an item while facing an Npc (Player.facing_thing(), player is in group "player")
   closes the menu and calls npc.receive(item, player); facing nobody shows ItemData.NOBODY_TO_GIVE.
+  key_items action: the same page as a pop-up ("Key items", only key items, no main buttons).
+  Pressing one while facing an Npc calls npc.show_item(item, player) (item is kept).
+  Back / Esc / key_items again closes it.
   Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
-  ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
+  ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day),
+  K = get "test_key_item" (TEMPORARY entry in item_data.gd; delete both when a real key item exists).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
   menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
-  Planned: key_items = Q, X / Square (button 2).
+  key_items = Q, X / Square (button 2): opens the key items pop-up.
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.

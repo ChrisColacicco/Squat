@@ -9,6 +9,13 @@ extends CanvasLayer
 ## Items shows %ItemsPage: one button per regular item you carry ("Name x2"), and the
 ## description of the one that's selected (from item_data.gd). Key items aren't listed here.
 ## Pressing an item while facing an NPC closes the menu and gives it to them (Npc.receive).
+##
+## The "key_items" action (Q, or X / Square) opens the same page as a pop-up with only the
+## key items. Pressing one while facing an NPC shows it to them (Npc.show_item); the item
+## is kept. Back / Esc / key_items again closes the pop-up straight away.
+
+## true while the page is the key items pop-up, false for the normal Items page.
+var _key_items := false
 ## Settings and Save are greyed out until they're built.
 
 
@@ -17,8 +24,8 @@ func _ready() -> void:
 	%TitleScreenButton.pressed.connect(_quit_to_title)
 	%DesktopButton.pressed.connect(func(): get_tree().quit())
 	%QuitBackButton.pressed.connect(_show_main_buttons)
-	%ItemsButton.pressed.connect(_show_items)
-	%ItemsBackButton.pressed.connect(_show_main_buttons)
+	%ItemsButton.pressed.connect(_show_items.bind(false))
+	%ItemsBackButton.pressed.connect(_items_back)
 
 
 func is_open() -> bool:
@@ -39,18 +46,31 @@ func close() -> void:
 # _input (not _unhandled_input), so Tab reaches us before the buttons use it to move focus.
 func _input(event: InputEvent) -> void:
 	if is_open():
-		if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+		if event.is_action_pressed("key_items") and _key_items:
+			get_viewport().set_input_as_handled()
+			close()
+		elif event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			if %QuitButtons.visible or %ItemsPage.visible:
-				_show_main_buttons()  # Esc on "Quit to..." or Items = Back
+				_items_back()  # Esc on "Quit to..." or Items = Back
 			else:
 				close()
-	elif event.is_action_pressed("menu") and not Dialogue.is_open():
+	elif Dialogue.is_open():
+		return
+	elif event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		open()
+	elif event.is_action_pressed("key_items"):
+		get_viewport().set_input_as_handled()
+		%Screen.show()
+		get_tree().paused = true
+		%MainButtons.hide()
+		%QuitButtons.hide()
+		_show_items(true)
 
 
 func _show_main_buttons() -> void:
+	_key_items = false
 	%Title.text = "Menu"
 	%QuitButtons.hide()
 	%ItemsPage.hide()
@@ -74,15 +94,25 @@ func _quit_to_title() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
-func _show_items() -> void:
-	%Title.text = "Items"
+## Back from Items / Quit to...: the main buttons, or close if it's the key items pop-up.
+func _items_back() -> void:
+	if _key_items:
+		close()
+	else:
+		_show_main_buttons()
+
+
+## key_items: true = the key items pop-up, false = the Items page (regular items).
+func _show_items(key_items: bool) -> void:
+	_key_items = key_items
+	%Title.text = "Key items" if key_items else "Items"
 	%MainButtons.hide()
 	%ItemsPage.show()
 	# Throw away the old list (remove first, so it's gone right away), then build it again.
 	for old in %ItemList.get_children():
 		%ItemList.remove_child(old)
 		old.queue_free()
-	for id in Inventory.kinds(false):
+	for id in Inventory.kinds(key_items):
 		var button := Button.new()
 		button.text = Inventory.item_name(id)
 		var count := Inventory.count(id)
@@ -92,11 +122,12 @@ func _show_items() -> void:
 		# Show the description when the button is selected (keyboard/controller or mouse).
 		button.focus_entered.connect(_show_description.bind(id))
 		button.mouse_entered.connect(_show_description.bind(id))
-		button.pressed.connect(_give.bind(id))
+		button.pressed.connect(_use_item.bind(id))
 		%ItemList.add_child(button)
 	var has_items := %ItemList.get_child_count() > 0
 	%ItemList.visible = has_items
 	%NoItemsLabel.visible = not has_items
+	%NoItemsLabel.text = ItemData.NO_KEY_ITEMS if key_items else "You're not carrying anything."
 	%ItemDescription.text = ""
 	if has_items:
 		%ItemList.get_child(0).grab_focus()
@@ -108,12 +139,17 @@ func _show_description(id: String) -> void:
 	%ItemDescription.text = Inventory.item_description(id)
 
 
-## Gives the item to the NPC the player is facing, or says there's nobody there.
-func _give(id: String) -> void:
+## Gives (regular item) or shows (key item) the item to the NPC the player is facing,
+## or says there's nobody there.
+func _use_item(id: String) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var person: Object = player.facing_thing() if player != null else null
-	if person is Npc:
-		close()
-		person.receive(id, player)
+	if not person is Npc:
+		%ItemDescription.text = ItemData.NOBODY_TO_SHOW if _key_items else ItemData.NOBODY_TO_GIVE
+		return
+	var showing := _key_items
+	close()
+	if showing:
+		person.show_item(id, player)
 	else:
-		%ItemDescription.text = ItemData.NOBODY_TO_GIVE
+		person.receive(id, player)
