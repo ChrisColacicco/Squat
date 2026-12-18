@@ -49,21 +49,21 @@ const GUIDE_WELCOME_2 := [
 const GUIDE_MORNING := ["There should be something to cook in the back of the fridge over there, you might have to move some shit out of the way..."]
 
 ## Afternoon, without a meal: tell them to cook something at the stove.
-const GUIDE_AFTERNOON := [""]
+const GUIDE_AFTERNOON := ["Hell yeah. Cool that stuff up on the stove over there and lets chow down."]
 
 ## Night, talking to them before you've given them the meal: tell them to give it
 ## (key items pop-up: Q / X / Square, pick the meal while facing them).
-const GUIDE_NIGHT_GIVE_IT := [""]
+const GUIDE_NIGHT_GIVE_IT := ["Oh man I can't wait to eat..."]
 
 ## When you show them the Questionable meal (key items pop-up). They take it.
 ## The meal is taken away. After this you can sleep on the couch.
-const GUIDE_GOT_MEAL := [""]
+const GUIDE_GOT_MEAL := ["I'm starving let's eat!"]
 
 ## When you show or give them anything else on day 1 (they don't take it).
-const GUIDE_NOT_THAT := [""]
+const GUIDE_NOT_THAT := ["What is this?"]
 
 ## Night, after you gave them the meal: tell them to sleep on the couch.
-const GUIDE_NIGHT := [""]
+const GUIDE_NIGHT := ["Go ahead and sleep on that couch over there. It's alright i'm good on the floor."]
 
 
 # --- Fridge ---
