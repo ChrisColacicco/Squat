@@ -112,12 +112,30 @@ func _on_fridge_used(_player: Player) -> void:
 		else:
 			Dialogue.say(FirstDayText.FRIDGE_NO)
 		return
-	# Every other time: the clean fridge.
+	# Every other time: the clean fridge. Put things in / take them out (costs no time).
 	await _say_and_wait(FirstDayText.FRIDGE_IS_CLEAN)
-	if await _ask_yes_no(FirstDayText.FRIDGE_STORE_ASK):
-		Dialogue.say(FirstDayText.FRIDGE_STORE)
-	else:
-		Dialogue.say(FirstDayText.FRIDGE_STORE_NO)
+	var what: int = await Dialogue.ask(FirstDayText.FRIDGE_WHAT_ASK,
+			[FirstDayText.FRIDGE_PUT_IN, FirstDayText.FRIDGE_TAKE_OUT, FirstDayText.FRIDGE_NOTHING])
+	if what == 0:
+		var storable: Array[String] = Inventory.kinds(true)
+		storable.append_array(Inventory.kinds(false))
+		storable = storable.filter(Inventory.is_storable)
+		if storable.is_empty():
+			Dialogue.say(FirstDayText.FRIDGE_NOTHING_TO_STORE)
+			return
+		var item := await _pick_item(FirstDayText.FRIDGE_PUT_IN_ASK, storable, FirstDayText.FRIDGE_NOTHING)
+		if item != "":
+			Inventory.store(item)
+			Dialogue.say(_with_item(FirstDayText.FRIDGE_STORED, item))
+	elif what == 1:
+		var inside := Inventory.fridge_kinds()
+		if inside.is_empty():
+			Dialogue.say(FirstDayText.FRIDGE_EMPTY)
+			return
+		var item := await _pick_item(FirstDayText.FRIDGE_TAKE_OUT_ASK, inside, FirstDayText.FRIDGE_NOTHING, true)
+		if item != "":
+			Inventory.take_out(item)
+			Dialogue.say(_with_item(FirstDayText.FRIDGE_TOOK_OUT, item))
 
 
 func _on_stove_used(_player: Player) -> void:
@@ -181,3 +199,23 @@ func _guide_say_and_wait(lines: Array) -> void:
 func _ask_yes_no(question: String) -> bool:
 	var answer: int = await Dialogue.ask(question, [FirstDayText.YES, FirstDayText.NO])
 	return answer == 0
+
+
+## Asks the question with one choice per item (by name, "x2" if there are more) and
+## `nothing` at the end. Returns the picked id, or "" for nothing (Esc also picks nothing).
+func _pick_item(question: String, ids: Array[String], nothing: String, in_fridge := false) -> String:
+	var names: Array = []
+	for id in ids:
+		var count := Inventory.fridge.count(id) if in_fridge else Inventory.count(id)
+		names.append(Inventory.item_name(id) + (" x%d" % count if count > 1 else ""))
+	names.append(nothing)
+	var picked: int = await Dialogue.ask(question, names)
+	return ids[picked] if picked < ids.size() else ""
+
+
+## The lines with {item} replaced by the item's name.
+func _with_item(lines: Array, item: String) -> Array:
+	var result: Array = []
+	for line in lines:
+		result.append(line.format({"item": Inventory.item_name(item)}))
+	return result

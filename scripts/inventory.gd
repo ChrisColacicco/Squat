@@ -12,10 +12,15 @@ signal changed
 
 var items: Array[String] = []
 
+## What's in the fridge in Ian's house (same kind of list as items). Saved as "fridge".
+## Move things between your pockets and the fridge with store() and take_out().
+var fridge: Array[String] = []
+
 
 ## Sets the inventory from a save's data (call it when a save is started or continued).
 func load_from_save(data: Dictionary) -> void:
 	items.assign(data.get("items", []))
+	fridge.assign(data.get("fridge", []))
 	changed.emit()
 
 
@@ -73,6 +78,37 @@ func is_storable(id: String) -> bool:
 	return _info(id).get("storable", false)
 
 
+## Moves one of the item from your pockets into the fridge. false if you don't have one.
+func store(id: String) -> bool:
+	if not has(id):
+		return false
+	items.erase(id)
+	fridge.append(id)
+	_save()
+	changed.emit()
+	return true
+
+
+## Moves one of the item from the fridge into your pockets. false if it isn't in there.
+func take_out(id: String) -> bool:
+	if id not in fridge:
+		return false
+	fridge.erase(id)
+	items.append(id)
+	_save()
+	changed.emit()
+	return true
+
+
+## The different items in the fridge (each id once).
+func fridge_kinds() -> Array[String]:
+	var result: Array[String] = []
+	for id in fridge:
+		if id not in result:
+			result.append(id)
+	return result
+
+
 ## The different items carried (each id once), in the order they were picked up.
 ## key_items: true = only key items, false = only regular items.
 func kinds(key_items: bool) -> Array[String]:
@@ -94,4 +130,5 @@ func _save() -> void:
 		return  # no save being played (e.g. running a room on its own with F6)
 	var data := SaveManager.load_slot(slot)
 	data["items"] = items
+	data["fridge"] = fridge
 	SaveManager.save_slot(slot, data)
