@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, items, seen_guide_welcome, gave_guide_meal, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, fridge, seen_guide_welcome, gave_guide_meal, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -118,9 +118,12 @@ New project, starting fresh. The previous attempts are kept on the
   +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
   -> Night; Night: show the Guide the meal from the key items pop-up, he takes it (flag gave_guide_meal), then sleep on
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
-  Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
-  first"), too tired at night; couch = look
+  Every day: fridge = FRIDGE_IS_CLEAN + "Put something in / Take something out / Nothing"
+  (pickers of storable items you carry / what's in the fridge; no time cost); stove (morning/afternoon) =
+  "Cook what?" picker of the cookable items you carry, then cookable items in the fridge (name +
+  STOVE_IN_FRIDGE), + "Nothing"; never cooks by itself. The result goes in your pockets.
+  STOVE_CONFIRM_ASK, then Yes turns the item into its cooks_into item and costs 1 part of the day.
+  Nothing cookable = STOVE_NO_INGREDIENTS. Day 1 morning: "clean the fridge first"; too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
   Welcome: day 1 morning, 0.5 s after the room opens, GUIDE_WELCOME -> WELCOME_EXPLAIN (narration)
@@ -153,9 +156,13 @@ New project, starting fresh. The previous attempts are kept on the
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
 - Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
   add(id), remove(id) -> bool, has(id), count(id), item_name(id), item_description(id), is_key_item(id),
+  is_cookable(id), cooks_into(id), is_storable(id). fridge = Array of ids in Ian's fridge (saved as
+  "fridge"); store(id) / take_out(id) move one between pockets and fridge; remove_from_fridge(id);
+  fridge_kinds().
   kinds(key_items) = the different ids carried (regular or key). Signal changed. load_from_save(data)
   next to GameClock's; every change saves "items" into SaveManager.current_slot.
-- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key}} for every item.
+- ItemData (scripts/item_data.gd): const ITEMS = {id: {name, description, key, cookable, cooks_into,
+  storable}} for every item (cookable/storable left out = false).
   Data file for Creech to write in. key = true: key item (shown to people), false: regular (used/given).
   Questionable ingredients and Questionable meal are key items (Creech's call). A room script's
   `shown` handler can still take a key item away (the Guide takes the meal).
@@ -210,9 +217,8 @@ New project, starting fresh. The previous attempts are kept on the
   show (key items) / give (regular items, gifts) to an NPC, replacing the day-1 auto-take of the meal;
   Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
   Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
-- Next: fridge storage (put items in, they change overnight, e.g. cold drinks);
-  cooking ingredients for effects/gifts. The stove will accept items from the fridge or your
-  pockets and turn them into something else (Creech's plan).
+- Next: fridge items change overnight (e.g. cold drinks);
+  more cookable items / recipes for effects and gifts.
 - Next for the first day: Guide portrait art; a fade to black when sleeping.
 - Later: start the first day properly (saving where you are).
 - Later: placeholder background art / logo.

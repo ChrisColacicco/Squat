@@ -9,8 +9,9 @@ extends Node
 ##              sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
-##   Stove:  cook in the morning/afternoon if you have Questionable ingredients
-##           (they become a Questionable meal, costs 1 part of the day),
+##   Stove:  in the morning/afternoon, pick a cookable item you carry ("Cook what?");
+##           you're asked to confirm, then it turns into its cooks_into item
+##           (costs 1 part of the day),
 ##           too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
 ## On day 1 morning, the Guide talks to you as soon as you arrive (once per save,
@@ -111,24 +112,67 @@ func _on_fridge_used(_player: Player) -> void:
 		else:
 			Dialogue.say(FirstDayText.FRIDGE_NO)
 		return
-	# Every other time: the clean fridge.
+	# Every other time: the clean fridge. Put things in / take them out (costs no time).
 	await _say_and_wait(FirstDayText.FRIDGE_IS_CLEAN)
-	if await _ask_yes_no(FirstDayText.FRIDGE_STORE_ASK):
-		Dialogue.say(FirstDayText.FRIDGE_STORE)
-	else:
-		Dialogue.say(FirstDayText.FRIDGE_STORE_NO)
+	var what: int = await Dialogue.ask(FirstDayText.FRIDGE_WHAT_ASK,
+			[FirstDayText.FRIDGE_PUT_IN, FirstDayText.FRIDGE_TAKE_OUT, FirstDayText.FRIDGE_NOTHING])
+	if what == 0:
+		var storable: Array[String] = Inventory.kinds(true)
+		storable.append_array(Inventory.kinds(false))
+		storable = storable.filter(Inventory.is_storable)
+		if storable.is_empty():
+			Dialogue.say(FirstDayText.FRIDGE_NOTHING_TO_STORE)
+			return
+		var item := await _pick_item(FirstDayText.FRIDGE_PUT_IN_ASK, storable, FirstDayText.FRIDGE_NOTHING)
+		if item != "":
+			Inventory.store(item)
+			Dialogue.say(_with_item(FirstDayText.FRIDGE_STORED, item))
+	elif what == 1:
+		var inside := Inventory.fridge_kinds()
+		if inside.is_empty():
+			Dialogue.say(FirstDayText.FRIDGE_EMPTY)
+			return
+		var item := await _pick_item(FirstDayText.FRIDGE_TAKE_OUT_ASK, inside, FirstDayText.FRIDGE_NOTHING, true)
+		if item != "":
+			Inventory.take_out(item)
+			Dialogue.say(_with_item(FirstDayText.FRIDGE_TOOK_OUT, item))
 
 
 func _on_stove_used(_player: Player) -> void:
 	if _is(GameClock.TimeOfDay.NIGHT):
 		Dialogue.say(FirstDayText.STOVE_NIGHT)
-	elif _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
+		return
+	if _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
-	elif not Inventory.has(INGREDIENTS):
+		return
+	# Everything cookable you carry, then everything cookable in the fridge, each kind once.
+	# (cookable / cooks_into are set per item in item_data.gd)
+	var pocket_items: Array[String] = Inventory.kinds(true)
+	pocket_items.append_array(Inventory.kinds(false))
+	pocket_items = pocket_items.filter(Inventory.is_cookable)
+	var fridge_items: Array[String] = Inventory.fridge_kinds().filter(Inventory.is_cookable)
+	if pocket_items.is_empty() and fridge_items.is_empty():
 		Dialogue.say(FirstDayText.STOVE_NO_INGREDIENTS)
-	elif await _ask_yes_no(FirstDayText.STOVE_ASK):
-		Inventory.remove(INGREDIENTS)
-		Inventory.add(MEAL)
+		return
+	var names: Array = []
+	for id in pocket_items:
+		names.append(Inventory.item_name(id))
+	for id in fridge_items:
+		names.append(Inventory.item_name(id) + FirstDayText.STOVE_IN_FRIDGE)
+	names.append(FirstDayText.STOVE_NOTHING)
+	var picked: int = await Dialogue.ask(FirstDayText.STOVE_PICK_ASK, names)
+	if picked >= pocket_items.size() + fridge_items.size():
+		return  # Nothing
+	var from_fridge := picked >= pocket_items.size()
+	var item := fridge_items[picked - pocket_items.size()] if from_fridge else pocket_items[picked]
+	var question := FirstDayText.STOVE_CONFIRM_ASK.format({"item": Inventory.item_name(item)})
+	if await _ask_yes_no(question):
+		# Used up from where it was; what you cook goes in your pockets.
+		if from_fridge:
+			Inventory.remove_from_fridge(item)
+		else:
+			Inventory.remove(item)
+		Inventory.add(Inventory.cooks_into(item))
 		await _say_and_wait(FirstDayText.STOVE_COOK)
 		GameClock.spend_time(1)  # cooking costs 1 part of the day
 	else:
@@ -165,3 +209,23 @@ func _guide_say_and_wait(lines: Array) -> void:
 func _ask_yes_no(question: String) -> bool:
 	var answer: int = await Dialogue.ask(question, [FirstDayText.YES, FirstDayText.NO])
 	return answer == 0
+
+
+## Asks the question with one choice per item (by name, "x2" if there are more) and
+## `nothing` at the end. Returns the picked id, or "" for nothing (Esc also picks nothing).
+func _pick_item(question: String, ids: Array[String], nothing: String, in_fridge := false) -> String:
+	var names: Array = []
+	for id in ids:
+		var count := Inventory.fridge.count(id) if in_fridge else Inventory.count(id)
+		names.append(Inventory.item_name(id) + (" x%d" % count if count > 1 else ""))
+	names.append(nothing)
+	var picked: int = await Dialogue.ask(question, names)
+	return ids[picked] if picked < ids.size() else ""
+
+
+## The lines with {item} replaced by the item's name.
+func _with_item(lines: Array, item: String) -> Array:
+	var result: Array = []
+	for line in lines:
+		result.append(line.format({"item": Inventory.item_name(item)}))
+	return result
