@@ -14,14 +14,24 @@ extends CanvasLayer
 ## Interact (E / Space / bottom button) or Enter: finish typing the line, then next line.
 ## The player can't move while the box is open (Player checks Dialogue.is_open()).
 ## Wait for it to close with:  await Dialogue.finished
+##
+## Ask a question with choices (Yes/No or anything else) and wait for the answer:
+##     var answer := await Dialogue.ask("Clean the fridge?", ["Yes", "No"])
+##     if answer == 0:   # 0 = the first choice, 1 = the second...
+## The question types out like a normal line, then the choices pop up above the box
+## (Up/Down to pick, interact/Enter to choose, Esc = the last choice). The question can
+## be a Dictionary too, so an NPC can ask with their name and portrait.
 
 signal finished
+## Sent by ask() with the number of the picked choice (0 = first).
+signal chosen(index: int)
 
 const LETTERS_PER_SECOND := 40.0
 
 var _lines: Array = []
 var _line := 0
 var _typed := 0.0  # how many letters of the current line are showing
+var _choices: Array = []  # the choices of the question being asked (empty = not asking)
 
 
 func is_open() -> bool:
@@ -37,6 +47,16 @@ func say(lines: Array) -> void:
 	_show_line()
 
 
+## Shows the question, then the choices. Use it with await; returns the picked choice's number.
+func ask(question, choices: Array = ["Yes", "No"]) -> int:
+	_lines = [question]
+	_line = 0
+	_choices = choices
+	%TextBox.show()
+	_show_line()
+	return await chosen
+
+
 func _process(delta: float) -> void:
 	if not is_open():
 		return
@@ -44,7 +64,10 @@ func _process(delta: float) -> void:
 	if %Text.visible_ratio < 1.0:
 		_typed += LETTERS_PER_SECOND * delta
 		%Text.visible_characters = int(_typed)
-	%NextArrow.visible = %Text.visible_ratio >= 1.0
+	var done_typing: bool = %Text.visible_ratio >= 1.0
+	%NextArrow.visible = done_typing and _choices.is_empty()
+	if done_typing and not _choices.is_empty() and not %Choices.visible:
+		_show_choices()
 	if %NextArrow.visible:
 		# Blink the arrow.
 		%NextArrow.modulate.a = 1.0 if int(Time.get_ticks_msec() / 400) % 2 == 0 else 0.0
@@ -52,6 +75,17 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open():
+		return
+	if %Choices.visible:
+		# Choosing: the buttons handle Up/Down/Enter/Space themselves; E needs a hand.
+		if event.is_action_pressed("interact"):
+			get_viewport().set_input_as_handled()
+			var button := get_viewport().gui_get_focus_owner()
+			if button is Button and button.get_parent() == %ChoiceList:
+				button.pressed.emit()
+		elif event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_pick(_choices.size() - 1)
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
@@ -64,12 +98,35 @@ func _advance() -> void:
 		_typed = %Text.get_total_character_count()
 		%Text.visible_ratio = 1.0
 		return
+	if not _choices.is_empty():
+		return  # asking: wait for a choice
 	_line += 1
 	if _line < _lines.size():
 		_show_line()
 	else:
 		%TextBox.hide()
 		finished.emit()
+
+
+func _show_choices() -> void:
+	for old in %ChoiceList.get_children():
+		%ChoiceList.remove_child(old)
+		old.queue_free()
+	for i in _choices.size():
+		var button := Button.new()
+		button.text = str(_choices[i])
+		button.pressed.connect(_pick.bind(i))
+		%ChoiceList.add_child(button)
+	%Choices.show()
+	%ChoiceList.get_child(0).grab_focus()
+
+
+func _pick(index: int) -> void:
+	%Choices.hide()
+	%TextBox.hide()
+	_choices = []
+	chosen.emit(index)
+	finished.emit()
 
 
 func _show_line() -> void:

@@ -1,56 +1,98 @@
 class_name FirstDayText
 extends RefCounted
-## ALL the words for the first day (the tutorial). Only text lives here, no logic;
-## first_day.gd decides when each list is shown.
+## ALL the words for the objects in Ian's house and the first day (the tutorial).
+## Only text lives here, no logic; first_day.gd decides when each one is shown.
 ##
-## Each list is a list of text boxes: one String = one box. Add as many as you like:
+## Lists in [ ] are text boxes: one String = one box. Add as many as you like:
 ##     const FRIDGE_CLEAN := [
 ##         "You scrub the fridge.",
 ##         "Something in the back looks at you.",
 ##     ]
+## An empty "" shows an empty box. An empty list [] shows nothing at all.
+## Names ending in _ASK are one Yes/No question (just a String, not a list).
 ## {name} inside a line = the player's name.
 ## Lists starting with GUIDE_ are said by the Guide (with their name and portrait,
 ## set on the Guide node in ian_house.tscn).
-## An empty "" shows an empty box, so you can see where text goes while testing.
+## To use a ' inside a line, write the line in "double quotes" (like the ones below).
+## To use a " inside a line, write it as \"
 
 
-# --- The Guide, depending on the time of day ---
+# --- The answers for every Yes/No question ---
+
+const YES := "Yes"
+const NO := "No"
+
+
+# --- The Guide on day 1, depending on the time of day ---
 
 ## Morning: tell the player to clean the fridge.
 const GUIDE_MORNING := [""]
 
-## Afternoon (after the fridge): tell them to cook something at the stove.
+## Afternoon, without a meal: tell them to cook something at the stove.
 const GUIDE_AFTERNOON := [""]
 
-## Night (after cooking): tell them to sleep on the couch.
+## Afternoon, carrying a Questionable meal: you give it to them.
+## The meal is taken away, and when this closes it becomes Night.
+const GUIDE_GOT_MEAL := [""]
+
+## Night: tell them to sleep on the couch.
 const GUIDE_NIGHT := [""]
 
 
 # --- Fridge ---
 
-## Morning: cleaning the fridge. When this closes, it becomes Afternoon.
-const FRIDGE_CLEAN := [""]
+## Day 1 morning: the dirty fridge, before the question.
+const FRIDGE_LOOK := [
+	"The fridge is disgusting. There's nothing in it yet the smell of stale beer and the ghosts of rotten food remain.",
+]
+const FRIDGE_ASK := "Clean the fridge?"
+## Picked Yes. When this closes, it becomes Afternoon.
+const FRIDGE_CLEAN := [
+	"You spend the morning cleaning the biohazard that is Ian's old fridge.",
+	"You feel a sense of accomplishment.",
+]
+## Picked No (still Morning).
+const FRIDGE_NO := []
 
-## Afternoon or Night: the fridge is already clean.
-const FRIDGE_DONE := [""]
+## Every other time (after it's been cleaned): the clean fridge, then the question.
+const FRIDGE_IS_CLEAN := ["The fridge is clean."]
+const FRIDGE_STORE_ASK := "Store something in the fridge?"
+## Picked Yes. TEMPORARY until storing items is built.
+const FRIDGE_STORE := ["(Storing things in the fridge isn't built yet.)"]
+## Picked No.
+const FRIDGE_STORE_NO := []
 
 
 # --- Stove ---
 
-## Morning: too early, clean the fridge first.
-const STOVE_NOT_YET := [""]
+## Day 1 morning: the fridge comes first.
+const STOVE_FRIDGE_FIRST := ["You should clean the fridge first."]
 
-## Afternoon: cooking a meal. When this closes, it becomes Night.
-const STOVE_COOK := [""]
+## Any other morning or afternoon. Yes gives you a Questionable meal and (except on
+## day 1) costs 1 part of the day.
+const STOVE_ASK := "Cook something?"
+## Picked Yes.
+const STOVE_COOK := [
+	"You cook up a questionable meal on the stove. It smells funky...",
+	"You receive 'Questionable meal'!",
+]
+## Picked No.
+const STOVE_NO := []
 
-## Night: you already ate.
-const STOVE_DONE := [""]
+## Every night.
+const STOVE_NIGHT := ["You're too tired to cook anything."]
 
 
 # --- Couch ---
 
-## Morning or Afternoon: not tired yet.
-const COUCH_NOT_YET := [""]
+## Every morning and afternoon.
+const COUCH_LOOK := [
+	"The couch is covered in cigarette holes. If it could talk you would not want to hear what it has to say.",
+]
 
-## Night: going to sleep. When this closes, it's the next morning (day 2).
-const COUCH_SLEEP := [""]
+## Every night.
+const COUCH_ASK := "Clean the couch and go to sleep?"
+## Picked Yes. When this closes, it's the next morning.
+const COUCH_SLEEP := ["You clean the couch as best as you can and go to sleep."]
+## Picked No (still Night).
+const COUCH_NO := []

@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -94,7 +94,7 @@ New project, starting fresh. The previous attempts are kept on the
   %Shirt %Hair. set_appearance(dict). Size it in multiples of 16x32.
 - ian_house.tscn (scripts/ian_house.gd): first game room, 24x14 tiles. Background (CanvasLayer -1,
   ColorRect #1A1420), Floor (TileMapLayer, paint it in the editor's TileMap tab), Player, Camera2D
-  fixed at the room centre (the room fits on one screen). TEMPORARY: Esc goes back to the main menu.
+  fixed at the room centre (the room fits on one screen). GameMenu is the last child.
   The root has Y Sort on, so the player is drawn behind/in front of furniture by their feet position.
   Furniture: %Fridge, %Stove, %Couch (instances of fridge.tscn, stove.tscn, couch.tscn).
   %Guide (npc.tscn): the tutorial NPC. FirstDay (Node, scripts/first_day.gd): the day 1 tutorial.
@@ -110,17 +110,26 @@ New project, starting fresh. The previous attempts are kept on the
   Sprite2Ds like the Player. @export display_name (red name in the box), portrait (id in
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
   name + portrait. Same `used` signal takeover as Furniture.
-- First day = tutorial (scripts/first_day.gd on the FirstDay node in ian_house): on day 1,
-  Morning: clean the fridge -> Afternoon; Afternoon: cook at the stove -> Night; Night: sleep on
-  the couch -> day 2. The step comes from GameClock (day 1 + time of day), so nothing extra is saved.
-  The Guide's lines change with the time of day. From day 2 everything uses its normal Lines.
-  ALL tutorial text is in scripts/first_day_text.gd (class FirstDayText, const lists, Creech writes
-  them; one String = one text box). Guide name/portrait/look: on the Guide node in the Inspector.
+- first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
+  (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No)
+  -> Afternoon; Afternoon: cook at the stove (+1 questionable_meal), talk to the Guide with the meal
+  (it's taken) -> Night; Night: sleep on the couch -> day 2.
+  Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
+  morning/afternoon, costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
+  first"), too tired at night; couch = look
+  in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
+  The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.
+  ALL this text is in scripts/first_day_text.gd (class FirstDayText). Lists = text boxes (one String
+  per box, [] = nothing), _ASK = a Yes/No question (Dialogue.ask). Guide name/portrait/look: on the
+  Guide node in the Inspector.
 - Autoload Dialogue (scenes/dialogue_box.tscn + scripts/dialogue_box.gd, CanvasLayer 10): the in-game
   text box, same look as the cutscene box (%TextBox, %Portrait, %NameLabel in red, %Text, %NextArrow).
   Dialogue.say(lines): a line is a String or {"speaker": portrait id, "name": shown name, "text": ...};
   {name} = player's name. Interact/Enter finishes the line, then next. is_open(); signal finished
   (await Dialogue.finished). While it's open the Player stands still and ian_house ignores its keys.
+  Choices: var answer := await Dialogue.ask(question, ["Yes", "No"]) -> index (0 = first).
+  The question types out, then buttons pop up in %Choices (%ChoiceList) above the box, right side.
+  Up/Down + interact/Enter to pick; Esc = last choice. Buttons use the theme.
 - Tiles: assets/tiles/house_tiles.png (one row of 16x16 tiles: 0 floor, 1 floor_worn, 2 wall,
   3 wall_top, 4 doormat; drawn by tools/draw_house_tiles.py) in assets/tiles/house_tileset.tres.
   wall and wall_top have collision (physics layer 0). To add a tile: draw it, then add it in the TileSet.
@@ -136,11 +145,24 @@ New project, starting fresh. The previous attempts are kept on the
   Signal time_changed. load_from_save(data) is called when a save is started or continued
   (reads "day" and "time_of_day"). spend_time() and next_day() save day + time_of_day into
   SaveManager.current_slot right away (nothing saved if current_slot is 0). date_text() / time_name() for display.
+- Autoload Inventory (scripts/inventory.gd): items = Array of id Strings (duplicates = several).
+  add(id), remove(id) -> bool, has(id), count(id), item_name(id) from ITEM_NAMES (add new items
+  there). Signal changed. load_from_save(data) next to GameClock's; every change saves "items"
+  into SaveManager.current_slot. No inventory screen yet.
+- game_menu.tscn (scripts/game_menu.gd, CanvasLayer 20, Process Mode Always): the in-game menu.
+  Add it to every game room as the LAST child. "menu" action opens/closes it (Esc/ui_cancel also
+  closes); pauses the tree while open; won't open while Dialogue is open. %Screen (Dim + centred
+  Panel) with %Title, %MainButtons (%ItemsButton %SettingsButton %SaveButton %QuitButton, 120 px)
+  and %QuitButtons ("Quit to...": %TitleScreenButton, %DesktopButton, %QuitBackButton). Quit always
+  offers both title screen AND desktop (Creech's rule). Esc on Quit to... = Back.
+  Items/Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
+  menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
+  Planned: key_items = Q, X / Square (button 2).
 - Look: one shared theme, assets/ui/theme.tres, set project-wide (Project Settings > GUI > Theme > Custom).
   Style buttons, sliders, toggles, dropdowns there, not per node. Font: Press Start 2P
   (assets/fonts, OFL license), imported with antialiasing/hinting/subpixel off.
@@ -167,6 +189,12 @@ New project, starting fresh. The previous attempts are kept on the
   (Dialogue autoload) that shows the furniture's lines; Guide NPC + first-day tutorial flow
   (fridge, stove, couch), text left blank for Creech to write.
 - Next: (choose: walk animation / facing sprites, furniture to bump into, or a pause menu.)
+- Next (menu, one step each): Items page (regular items); key items pop-up (X/Square, Q);
+  show (key items) / give (regular items, gifts) to an NPC, replacing the day-1 auto-take of the meal;
+  Settings from the menu; Save anywhere (room + position); Quit. Ideas: Crew page (social links),
+  Journal/to-do, Calendar, money at the top; items get a 16x16 icon + one-line description.
+- Next: fridge storage (put items in, they change overnight, e.g. cold drinks); an inventory screen;
+  cooking ingredients for effects/gifts.
 - Next for the first day: Guide portrait art; maybe the Guide talks first when you arrive;
   a fade to black when sleeping; what the stove/couch do after day 1.
 - Later: start the first day properly (saving where you are).
