@@ -111,11 +111,11 @@ New project, starting fresh. The previous attempts are kept on the
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
   name + portrait. Same `used` signal takeover as Furniture.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
-  (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No)
-  -> Afternoon; Afternoon: cook at the stove (+1 questionable_meal), talk to the Guide with the meal
+  (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
+  +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal), talk to the Guide with the meal
   (it's taken) -> Night; Night: sleep on the couch -> day 2.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
-  morning/afternoon, costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
+  morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day except on day 1 (day 1 morning: "clean the fridge
   first"), too tired at night; couch = look
   in the morning/afternoon, "Clean the couch and go to sleep?" at night -> next day.
   The Guide's day-1 lines change with the time of day; from day 2 the Guide uses its Lines.

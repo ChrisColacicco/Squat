@@ -12,6 +12,7 @@ signal changed
 
 ## id -> the name shown in the game.
 const ITEM_NAMES := {
+	"questionable_ingredients": "Questionable ingredients",
 	"questionable_meal": "Questionable meal",
 }
 

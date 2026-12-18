@@ -1,12 +1,13 @@
 extends Node
 ## What the Fridge, Stove, Couch and Guide in Ian's house do, by time of day.
 ## Day 1 is the tutorial:
-##   Morning:   clean the fridge   -> Afternoon
+##   Morning:   clean the fridge (you find Questionable ingredients) -> Afternoon
 ##   Afternoon: cook at the stove (you get a Questionable meal), give it to the Guide -> Night
 ##   Night:     sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
-##   Stove:  cook in the morning/afternoon (a Questionable meal, costs 1 part of the day),
+##   Stove:  cook in the morning/afternoon if you have Questionable ingredients
+##           (they become a Questionable meal, costs 1 part of the day),
 ##           too tired at night
 ##   Couch:  look at it in the morning/afternoon, sleep at night
 ## On day 1 morning, the Guide talks to you as soon as you arrive (once per save,
@@ -15,7 +16,9 @@ extends Node
 ## This node takes over those objects (their `used` signals).
 ## All the words are in first_day_text.gd.
 
-## The item you get from cooking (see Inventory.ITEM_NAMES).
+## The items for cooking (see Inventory.ITEM_NAMES): cleaning the fridge on day 1 gives
+## you INGREDIENTS; the stove turns INGREDIENTS into a MEAL.
+const INGREDIENTS := "questionable_ingredients"
 const MEAL := "questionable_meal"
 
 func _ready() -> void:
@@ -75,6 +78,7 @@ func _on_fridge_used(_player: Player) -> void:
 		# The tutorial: the dirty fridge.
 		await _say_and_wait(FirstDayText.FRIDGE_LOOK)
 		if await _ask_yes_no(FirstDayText.FRIDGE_ASK):
+			Inventory.add(INGREDIENTS)
 			await _say_and_wait(FirstDayText.FRIDGE_CLEAN)
 			GameClock.spend_time(1)  # Morning -> Afternoon
 		else:
@@ -93,7 +97,10 @@ func _on_stove_used(_player: Player) -> void:
 		Dialogue.say(FirstDayText.STOVE_NIGHT)
 	elif _is_first_day() and _is(GameClock.TimeOfDay.MORNING):
 		Dialogue.say(FirstDayText.STOVE_FRIDGE_FIRST)
+	elif not Inventory.has(INGREDIENTS):
+		Dialogue.say(FirstDayText.STOVE_NO_INGREDIENTS)
 	elif await _ask_yes_no(FirstDayText.STOVE_ASK):
+		Inventory.remove(INGREDIENTS)
 		Inventory.add(MEAL)
 		await _say_and_wait(FirstDayText.STOVE_COOK)
 		# Cooking costs 1 part of the day, except on day 1: then time moves on when you
