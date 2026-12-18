@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Quit swaps the buttons for "Quit to...": Title screen / Desktop / Back.
 ## Items shows %ItemsPage: one button per regular item you carry ("Name x2"), and the
 ## description of the one that's selected (from item_data.gd). Key items aren't listed here.
+## Pressing an item while facing an NPC closes the menu and gives it to them (Npc.receive).
 ## Settings and Save are greyed out until they're built.
 
 
@@ -91,6 +92,7 @@ func _show_items() -> void:
 		# Show the description when the button is selected (keyboard/controller or mouse).
 		button.focus_entered.connect(_show_description.bind(id))
 		button.mouse_entered.connect(_show_description.bind(id))
+		button.pressed.connect(_give.bind(id))
 		%ItemList.add_child(button)
 	var has_items := %ItemList.get_child_count() > 0
 	%ItemList.visible = has_items
@@ -104,3 +106,14 @@ func _show_items() -> void:
 
 func _show_description(id: String) -> void:
 	%ItemDescription.text = Inventory.item_description(id)
+
+
+## Gives the item to the NPC the player is facing, or says there's nobody there.
+func _give(id: String) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var person: Object = player.facing_thing() if player != null else null
+	if person is Npc:
+		close()
+		person.receive(id, player)
+	else:
+		%ItemDescription.text = ItemData.NOBODY_TO_GIVE

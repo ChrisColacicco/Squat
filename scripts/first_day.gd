@@ -3,7 +3,8 @@ extends Node
 ## Day 1 is the tutorial:
 ##   Morning:   clean the fridge (you find Questionable ingredients) -> Afternoon
 ##   Afternoon: cook at the stove (you get a Questionable meal) -> Night
-##   Night:     give the meal to the Guide; only then can you sleep
+##   Night:     give the meal to the Guide (Menu > Items, while facing him);
+##              only then can you sleep
 ##              sleep on the couch -> day 2, Morning
 ## Every day after that:
 ##   Fridge: "the fridge is clean", then "Store something?" (storing comes later)
@@ -31,6 +32,7 @@ func _ready() -> void:
 	%Stove.used.connect(_on_stove_used)
 	%Couch.used.connect(_on_couch_used)
 	%Guide.used.connect(_on_guide_used)
+	%Guide.given.connect(_on_guide_given)
 	_play_welcome()
 
 
@@ -77,15 +79,22 @@ func _on_guide_used(_player: Player) -> void:
 		return
 	if _is(GameClock.TimeOfDay.MORNING):
 		%Guide.say(FirstDayText.GUIDE_MORNING)
-	elif Inventory.remove(MEAL):
-		# TEMPORARY: he takes the meal as soon as you talk to him. This becomes
-		# "give an item" from the Items page.
-		_set_flag(GAVE_MEAL)
-		%Guide.say(FirstDayText.GUIDE_GOT_MEAL)
 	elif _is(GameClock.TimeOfDay.AFTERNOON):
 		%Guide.say(FirstDayText.GUIDE_AFTERNOON)
+	elif not _get_flag(GAVE_MEAL):
+		%Guide.say(FirstDayText.GUIDE_NIGHT_GIVE_IT)
 	else:
 		%Guide.say(FirstDayText.GUIDE_NIGHT)
+
+
+## You picked an item on the Items page while facing the Guide (and said Yes).
+func _on_guide_given(item: String, _player: Player) -> void:
+	if item == MEAL and _is_first_day() and not _get_flag(GAVE_MEAL):
+		Inventory.remove(MEAL)
+		_set_flag(GAVE_MEAL)
+		%Guide.say(FirstDayText.GUIDE_GOT_MEAL)
+	else:
+		%Guide.say(FirstDayText.GUIDE_NOT_THAT)
 
 
 func _on_fridge_used(_player: Player) -> void:

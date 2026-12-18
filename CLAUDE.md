@@ -109,11 +109,13 @@ New project, starting fresh. The previous attempts are kept on the
 - npc.tscn (class Npc, StaticBody2D): a person you talk to. Origin at the feet; Look with stacked
   Sprite2Ds like the Player. @export display_name (red name in the box), portrait (id in
   assets/portraits/), lines, appearance {skin, hair, shirt, pants}. say(lines) shows lines with their
-  name + portrait. Same `used` signal takeover as Furniture.
+  name + portrait. Same `used` signal takeover as Furniture. Giving: receive(item, player) asks
+  ItemData.GIVE_ASK, then emits `given(item, player)` if a room script listens (it removes the item
+  itself if taken), else says ItemData.NOT_WANTED.
 - first_day.gd (on the FirstDay node in ian_house): what Fridge/Stove/Couch/Guide do, by day + time
   (from GameClock, so nothing extra is saved). Day 1 = tutorial: Morning: clean the fridge (Yes/No,
   +1 questionable_ingredients) -> Afternoon; Afternoon: cook at the stove (ingredients -> questionable_meal)
-  -> Night; Night: talk to the Guide with the meal (it's taken, flag gave_guide_meal), then sleep on
+  -> Night; Night: give the Guide the meal from Menu > Items (flag gave_guide_meal), then sleep on
   the couch -> day 2 (before that the couch says COUCH_GIVE_MEAL_FIRST). Flags: _get_flag/_set_flag.
   Every day: fridge = "clean" + "Store something?" (storing not built yet); stove = cook in the
   morning/afternoon if you have questionable_ingredients (else STOVE_NO_INGREDIENTS), costs 1 part of the day (day 1 morning: "clean the fridge
@@ -162,6 +164,8 @@ New project, starting fresh. The previous attempts are kept on the
   offers both title screen AND desktop (Creech's rule). Esc on Quit to... = Back.
   %ItemsButton opens %ItemsPage: %ItemList (a button per regular item, "Name x2"), %NoItemsLabel,
   %ItemDescription (description of the selected item), %ItemsBackButton; Esc = Back.
+  Pressing an item while facing an Npc (Player.facing_thing(), player is in group "player")
+  closes the menu and calls npc.receive(item, player); facing nobody shows ItemData.NOBODY_TO_GIVE.
   Settings/Save are disabled until built.
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.

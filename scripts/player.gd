@@ -15,6 +15,7 @@ var facing := Vector2.DOWN
 
 
 func _ready() -> void:
+	add_to_group("player")  # so the game menu can find the player (to give items)
 	var save := SaveManager.load_slot(SaveManager.current_slot)
 	set_appearance(save.get("appearance", {}))
 
@@ -46,13 +47,18 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 
+## Whatever is right in front of the player (furniture, an NPC), or null.
+func facing_thing() -> Object:
+	%InteractRay.force_raycast_update()
+	return %InteractRay.get_collider()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Interact = E, Space, or the bottom controller button (Project Settings > Input Map).
 	if Dialogue.is_open():
 		return  # the text box uses the interact key to go to the next line
 	if event.is_action_pressed("interact"):
-		%InteractRay.force_raycast_update()
-		var thing: Object = %InteractRay.get_collider()
+		var thing := facing_thing()
 		# Anything with an interact() function can be used (furniture now, NPCs later).
 		if thing != null and thing.has_method("interact"):
 			# Mark the key press as used, so it doesn't also skip the first line of text.

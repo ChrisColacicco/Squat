@@ -12,6 +12,15 @@ class_name ItemData
 ##
 ## To add an item: copy an entry, give it a new id, then Inventory.add("new_id") gives it.
 
+# --- Giving (Menu > Items, pick an item) ---
+## Asked before giving. {item} = the item's name, {person} = who you're facing.
+const GIVE_ASK := "Give {item} to {person}?"
+## Shown under the item list when you're not facing anyone. (placeholder, rewrite it)
+const NOBODY_TO_GIVE := "There's nobody here to give it to."
+## What someone says when they don't want what you give them (if nothing special
+## happens with that person). (placeholder, rewrite it)
+const NOT_WANTED := ["I don't want that."]
+
 const ITEMS := {
 	"questionable_ingredients": {
 		"name": "Questionable ingredients",

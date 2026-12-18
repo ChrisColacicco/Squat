@@ -12,9 +12,14 @@ extends StaticBody2D
 ##
 ## A room script can take over what they say by connecting to the `used` signal
 ## (first_day.gd does this on day 1). With nothing connected, they say their Lines.
+## Giving works the same way with the `given` signal. With nothing connected, they
+## don't take it and say ItemData.NOT_WANTED.
 
 ## Sent when the player talks to them, if a room script is listening.
 signal used(player: Player)
+## Sent when the player gives them an item (Menu > Items), if a room script is listening.
+## The room script decides if they take it (it calls Inventory.remove(item) itself).
+signal given(item: String, player: Player)
 
 @export var display_name := ""
 @export var portrait := ""
@@ -35,6 +40,20 @@ func interact(player: Player) -> void:
 		say(lines)
 	else:
 		used.emit(player)
+
+
+## The player picked an item to give on the Items page while facing this NPC.
+## Asks "Give X to Name?" first.
+func receive(item: String, player: Player) -> void:
+	var person := display_name if display_name != "" else "them"
+	var question := ItemData.GIVE_ASK.format({"item": Inventory.item_name(item), "person": person})
+	var answer: int = await Dialogue.ask(question, ["Yes", "No"])
+	if answer != 0:
+		return
+	if given.get_connections().is_empty():
+		say(ItemData.NOT_WANTED)
+	else:
+		given.emit(item, player)
 
 
 ## Says some lines with this NPC's name and portrait.
