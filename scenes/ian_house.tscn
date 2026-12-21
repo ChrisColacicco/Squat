@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/npc.tscn" id="8_npc"]
 [ext_resource type="Script" path="res://scripts/first_day.gd" id="9_firstday"]
 [ext_resource type="PackedScene" path="res://scenes/game_menu.tscn" id="10_menu"]
+[ext_resource type="PackedScene" path="res://scenes/controls_hint.tscn" id="11_hint"]
 
 [node name="IanHouse" type="Node2D"]
 y_sort_enabled = true
@@ -64,5 +65,7 @@ script = ExtResource("9_firstday")
 position = Vector2(192, 112)
 
 [node name="ClockHud" parent="." instance=ExtResource("4_clock")]
+
+[node name="ControlsHint" parent="." instance=ExtResource("11_hint")]
 
 [node name="GameMenu" parent="." instance=ExtResource("10_menu")]

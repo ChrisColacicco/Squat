@@ -44,7 +44,7 @@ New project, starting fresh. The previous attempts are kept on the
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
-  (keys: version, player_name, day, time_of_day, items, fridge, seen_guide_welcome, gave_guide_meal, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
+  (keys: version, player_name, day, time_of_day, items, fridge, seen_guide_welcome, gave_guide_meal, seen_controls_hint, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
   slot_exists(n), has_any_save(), delete_slot(n), copy_slot(from, to), current_slot. format_date(day) -> Persona style "Mon 4/12";
   day 1 = START_DATE (Thu Apr 1).
 - save_slots_menu.tscn (class SaveSlotsMenu): static var mode (Mode.NEW_GAME / Mode.CONTINUE),
@@ -183,7 +183,20 @@ New project, starting fresh. The previous attempts are kept on the
 - clock_hud.tscn (CanvasLayer): date + time of day in a panel at the top right (%DateLabel,
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
-- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
+- controls_menu.tscn (scripts/controls_menu.gd): Controls screen, opened by %ControlsButton on the
+  Settings screen. %Grid (4 columns: Action | Key 1 | Key 2 | Controller, header row in red) is
+  filled from InputMap for each action in ACTIONS. BUTTON_NAMES = controller button names.
+  Key buttons: press one, then any key (even Esc) to rebind it. A key another action already has
+  is swapped (that action gets the old key; Creech's rule). Keys are physical_keycode.
+  Not saved yet. %BackButton / Esc return to Settings.
+- controls_hint.tscn (scripts/controls_hint.gd, CanvasLayer): first-time controls box, top-left
+  (%Panel, %HintLabel). Keyboard lines, or controller lines while a controller is plugged in
+  (swaps live). Hidden while Dialogue is open. Fades out once you've moved AND pressed interact
+  (outside a text box), then sets "seen_controls_hint" in the save so it never shows again.
+  Text in scripts/controls_hint_text.gd (class ControlsHintText: KEYBOARD, CONTROLLER).
+  In ian_house before GameMenu.
+- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad + left stick
+  (all prompts and the Controls screen show only the d-pad, Creech's rule);
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
   menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
   key_items = Q, X / Square (button 2): opens the key items pop-up.
@@ -239,7 +252,7 @@ ask Creech before building that part. Build each one in small steps like everyth
 - Test: walk up to the Guide and the fridge from all four sides, a few pixels off-centre too;
   interact should work every time, and not reach things that are clearly too far away.
 
-### 2. Controls tutorial text
+### 2. Controls tutorial text (DONE: controls_hint.tscn in Ian's house)
 - Short hints like "WASD / arrows to move", "E / Space to interact", "Esc / Tab for the menu",
   "Q for key items" (and the controller buttons).
 - Open question: where it shows. Options: on screen when you first walk into Ian's house,
@@ -247,6 +260,17 @@ ask Creech before building that part. Build each one in small steps like everyth
   Controls page in the game menu. (Could be more than one.)
 - Open question: show keyboard or controller buttons depending on what was used last?
 - Text goes in a data file like first_day_text.gd so Creech can write it.
+
+### 2b. Controls page + rebinding (Creech wants both)
+- A Controls page listing every action (move up/down/left/right, interact, menu, key items)
+  with its key and controller button, and a way to rebind each one.
+- Plan (one step each): DONE Controls page that only shows the current bindings, opened from the
+  Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); rebind a
+  controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
+  startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
+- Left stick also moves you (Input Map), but prompts only ever show the d-pad.
+- A key already used by another action: they swap (Creech's call).
+- Open question: also reachable from the in-game menu (its Settings button)?
 
 ### 3. Stats
 Five stats, each with 5 ranks. Rank names so far (Creech is still fine-tuning; TBD = not named yet):

@@ -19,6 +19,7 @@ func _ready() -> void:
 	%SfxSlider.value_changed.connect(_on_sfx_changed)
 	%VsyncCheck.toggled.connect(_on_vsync_toggled)
 	%WindowModeOption.item_selected.connect(_on_window_mode_selected)
+	%ControlsButton.pressed.connect(_on_controls_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 
 	%MasterSlider.grab_focus()
@@ -62,6 +63,10 @@ func _on_window_mode_selected(index: int) -> void:
 
 
 # --- Navigation ---
+
+func _on_controls_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/controls_menu.tscn")
+
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
