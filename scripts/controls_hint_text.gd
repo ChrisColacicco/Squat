@@ -11,7 +11,7 @@ const KEYBOARD: Array[String] = [
 ]
 
 const CONTROLLER: Array[String] = [
-	"Stick / D-pad: move",
+	"D-pad: move",
 	"A / Cross: interact",
 	"X / Square: show items",
 	"Start: menu",
