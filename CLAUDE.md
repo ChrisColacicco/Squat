@@ -145,9 +145,9 @@ New project, starting fresh. The previous attempts are kept on the
 - player.tscn (class Player, CharacterBody2D): origin at the feet. Look (Node2D at y -16) holds
   Sprite2Ds %Skin %Face %Pants %Shirt %Hair; small 10x6 CollisionShape2D at the feet.
   Reads its appearance from SaveManager.current_slot. SPEED 80 px/s; var facing (4 directions).
-  %InteractRay (RayCast2D at the feet) points INTERACT_REACH (12 px) the way you face. Pressing
-  "interact" calls interact(player) on whatever the ray hits, if it has that function
-  (furniture now, NPCs later).
+  %InteractBox (ShapeCast2D, 12x12 box) sits INTERACT_REACH (8 px) in front of the feet, the way
+  you face. facing_thing() = the closest thing in the box that has interact() (walls skipped).
+  Pressing "interact" calls interact(player) on it (furniture, NPCs).
 - Autoload GameClock (scripts/game_clock.gd): day (1 = START_DATE) and time_of_day
   (enum TimeOfDay MORNING, AFTERNOON, NIGHT). Actions cost time: spend_time(cost) returns false
   if it's too late (nothing moves past Night); can_spend(cost); next_day() = sleep, back to Morning.
@@ -228,7 +228,7 @@ New project, starting fresh. The previous attempts are kept on the
 Creech's ideas, written down so they don't get lost. "Open question" = not decided yet;
 ask Creech before building that part. Build each one in small steps like everything else.
 
-### 1. Easier interacting with NPCs and objects
+### 1. Easier interacting with NPCs and objects (DONE: %InteractBox on the Player)
 - Problem: talking to the Guide often fails when you face him from the top or the sides.
 - Likely cause: %InteractRay is a 1-pixel-thin line from the player's feet, and the Npc's
   collision box is small (12x8 px). If the player is a few pixels off to the side, or their feet

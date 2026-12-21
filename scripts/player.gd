@@ -6,8 +6,13 @@ extends CharacterBody2D
 
 const SPEED := 80.0  # pixels per second (5 tiles a second)
 
-## How far in front of the player's feet the interact key reaches (pixels).
-const INTERACT_REACH := 12.0
+## How far in front of the player's feet the middle of %InteractBox sits (pixels).
+## The box is 12x12, so it reaches from 2 to 14 px in front of the feet,
+## and 6 px to each side. Bigger = easier to hit things, but also from further away.
+const INTERACT_REACH := 8.0
+
+## The middle of the player's feet (same as the feet CollisionShape2D).
+const FEET := Vector2(0, -3)
 
 ## Which way the player is looking, snapped to 4 directions.
 ## The interact key uses it to know what the player is facing.
@@ -42,15 +47,28 @@ func _physics_process(_delta: float) -> void:
 			facing = Vector2(signf(dir.x), 0)
 		else:
 			facing = Vector2(0, signf(dir.y))
-		# Point the InteractRay the way we're facing.
-		%InteractRay.target_position = facing * INTERACT_REACH
+		# Move the InteractBox in front of us, the way we're facing.
+		%InteractBox.position = FEET + facing * INTERACT_REACH
 	move_and_slide()
 
 
 ## Whatever is right in front of the player (furniture, an NPC), or null.
+## %InteractBox is a small square in front of the feet. If it touches more than one
+## usable thing, the one closest to the middle of the box wins. Walls are skipped.
 func facing_thing() -> Object:
-	%InteractRay.force_raycast_update()
-	return %InteractRay.get_collider()
+	var box: ShapeCast2D = %InteractBox
+	box.force_shapecast_update()
+	var closest: Object = null
+	var closest_distance := INF
+	for i in box.get_collision_count():
+		var thing := box.get_collider(i) as Node2D
+		if thing == null or not thing.has_method("interact"):
+			continue
+		var distance: float = box.global_position.distance_to(thing.global_position)
+		if distance < closest_distance:
+			closest = thing
+			closest_distance = distance
+	return closest
 
 
 func _unhandled_input(event: InputEvent) -> void:
