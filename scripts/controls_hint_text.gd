@@ -1,18 +1,12 @@
 class_name ControlsHintText
 ## The text of the controls hint box (controls_hint.tscn), one line per control.
-## KEYBOARD is shown normally; CONTROLLER is shown while a controller is plugged in.
-## Change the words here. Keep the lines short: the box sits in the top-left corner.
+## The {words} in braces are filled in with the player's real controls (rebinding changes them):
+##   {move} = "WASD" (keyboard) or "D-pad" (controller), {interact}, {key_items}, {menu}.
+## The same lines are used for keyboard and controller. Change the words here.
 
-const KEYBOARD: Array[String] = [
-	"WASD: move",
-	"E: interact",
-	"Q: show items",
-	"Esc: menu",
-]
-
-const CONTROLLER: Array[String] = [
-	"D-pad: move",
-	"A / Cross: interact",
-	"X / Square: show items",
-	"Start: menu",
+const LINES: Array[String] = [
+	"{move}: move",
+	"{interact}: interact",
+	"{key_items}: show items",
+	"{menu}: menu",
 ]

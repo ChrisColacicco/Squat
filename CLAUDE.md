@@ -42,6 +42,11 @@ New project, starting fresh. The previous attempts are kept on the
 - Autoload GameSettings (scripts/game_settings.gd): holds master/music/sfx volume, vsync,
   window_mode (enum WindowMode, same order as the dropdown). Loads + applies on startup;
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
+  Controls: REBINDABLE actions; get_bindings(action, pad) / set_bindings(action, pad, codes)
+  (keys = physical key codes, pad = button numbers; the stick is never touched); save_controls();
+  reset_controls() (InputMap back to Project Settings, [controls] removed from the file).
+  The [controls] section is only written once the player has rebound something (custom_controls),
+  and is applied to the InputMap on startup.
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
   (keys: version, player_name, day, time_of_day, items, fridge, seen_guide_welcome, gave_guide_meal, seen_controls_hint, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
@@ -184,16 +189,21 @@ New project, starting fresh. The previous attempts are kept on the
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - controls_menu.tscn (scripts/controls_menu.gd): Controls screen, opened by %ControlsButton on the
-  Settings screen. %Grid (4 columns: Action | Key 1 | Key 2 | Controller, header row in red) is
-  filled from InputMap for each action in ACTIONS. BUTTON_NAMES = controller button names.
-  Key buttons: press one, then any key (even Esc) to rebind it. A key another action already has
-  is swapped (that action gets the old key; Creech's rule). Keys are physical_keycode.
-  Not saved yet. %BackButton / Esc return to Settings.
+  Settings screen. %Grid (5 columns: Action | Key 1 | Key 2 | Button 1 | Button 2, header row in
+  red) is filled from InputMap for each action in ACTIONS. Names from ControlNames.
+  Slot buttons: press one, then any key (even Esc) / controller button to rebind it; the other kind
+  cancels. A key/button another action already has is swapped (that action gets the old one;
+  Creech's rule). Keys are physical_keycode. Only controller buttons are listed (not the stick).
+  Saved right away (GameSettings.save_controls). %ResetButton ("Reset all", asks with
+  %ConfirmPopup) -> GameSettings.reset_controls(). %BackButton / Esc return to Settings.
 - controls_hint.tscn (scripts/controls_hint.gd, CanvasLayer): first-time controls box, top-left
   (%Panel, %HintLabel). Keyboard lines, or controller lines while a controller is plugged in
   (swaps live). Hidden while Dialogue is open. Fades out once you've moved AND pressed interact
   (outside a text box), then sets "seen_controls_hint" in the save so it never shows again.
-  Text in scripts/controls_hint_text.gd (class ControlsHintText: KEYBOARD, CONTROLLER).
+  Text in scripts/controls_hint_text.gd (class ControlsHintText: LINES with {move} {interact}
+  {key_items} {menu}, filled with the real first key/button of each action, so rebinding shows).
+- ControlNames (scripts/control_names.gd, static): BUTTON_NAMES, key_name(code), button_name(code),
+  first(action, pad) = name of its first key/button, move(pad) = "WASD" / "D-pad" / "I/J/K/L".
   In ian_house before GameMenu.
 - Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad + left stick
   (all prompts and the Controls screen show only the d-pad, Creech's rule);
@@ -265,9 +275,9 @@ ask Creech before building that part. Build each one in small steps like everyth
 - A Controls page listing every action (move up/down/left/right, interact, menu, key items)
   with its key and controller button, and a way to rebind each one.
 - Plan (one step each): DONE Controls page that only shows the current bindings, opened from the
-  Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); rebind a
-  controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
-  startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
+  Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); DONE rebind a
+  controller button; DONE save the bindings (user://settings.cfg via GameSettings) and load them on
+  startup; DONE "Reset all"; DONE the controls hint box reads the real bindings instead of fixed text.
 - Left stick also moves you (Input Map), but prompts only ever show the d-pad.
 - A key already used by another action: they swap (Creech's call).
 - Open question: also reachable from the in-game menu (its Settings button)?

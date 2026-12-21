@@ -1,9 +1,12 @@
 extends Control
-## Controls screen (opened from Settings). Lists every action with its two keyboard keys and
-## its controller buttons, read straight from Project Settings > Input Map.
-## Rebinding a key: press its button ("Press a key..."), then press the new key.
-## If another action already uses that key, the two swap (Creech's rule), so no action is
-## ever left without a key. Changes are not saved yet (that's the next step).
+## Controls screen (opened from Settings). Lists every action with two keyboard keys and two
+## controller buttons, read straight from Project Settings > Input Map.
+## Rebinding: press a key/button slot ("Press a key..." / "Press a button..."), then press the
+## new key or controller button. Pressing the other kind (a key while waiting for a button,
+## or the other way round) cancels.
+## If another action already has it, the two swap (Creech's rule), so nothing is left unbound.
+## Names come from ControlNames. Only controller BUTTONS are listed; the left stick also moves you but is never shown.
+## Every change is saved right away (GameSettings.save_controls, in user://settings.cfg).
 
 ## The actions to list, in order, with the name shown on screen.
 const ACTIONS := [
@@ -16,148 +19,147 @@ const ACTIONS := [
 	["menu", "Menu"],
 ]
 
-## How many keys each action can have (Key 1 and Key 2 columns).
-const KEY_SLOTS := 2
+## How many keys and how many controller buttons each action can have.
+const SLOTS := 2
 
-## Names for controller buttons (Godot's button numbers). Xbox name / PlayStation name.
-const BUTTON_NAMES := {
-	JOY_BUTTON_A: "A / Cross",
-	JOY_BUTTON_B: "B / Circle",
-	JOY_BUTTON_X: "X / Square",
-	JOY_BUTTON_Y: "Y / Triangle",
-	JOY_BUTTON_BACK: "Back / Share",
-	JOY_BUTTON_START: "Start / Options",
-	JOY_BUTTON_LEFT_SHOULDER: "LB / L1",
-	JOY_BUTTON_RIGHT_SHOULDER: "RB / R1",
-	JOY_BUTTON_LEFT_STICK: "L3",
-	JOY_BUTTON_RIGHT_STICK: "R3",
-	JOY_BUTTON_DPAD_UP: "D-pad up",
-	JOY_BUTTON_DPAD_DOWN: "D-pad down",
-	JOY_BUTTON_DPAD_LEFT: "D-pad left",
-	JOY_BUTTON_DPAD_RIGHT: "D-pad right",
-}
+## The two kinds of slot: keyboard keys and controller buttons.
+enum Kind { KEY, PAD }
 
-## The key buttons, by "action/slot" (e.g. "move_up/0").
-var _key_buttons := {}
-## The key button waiting for a new key ("" = not waiting), e.g. "interact/1".
+## The slot buttons, by "action/kind/slot" (e.g. "move_up/0/1").
+var _slot_buttons := {}
+## The slot waiting for a new key or button ("" = not waiting).
 var _waiting := ""
 
 
 func _ready() -> void:
 	for action in ACTIONS:
 		_add_row(action[0], action[1])
-	_refresh_keys()
+	_refresh()
+	%ResetButton.pressed.connect(_on_reset_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 	%BackButton.grab_focus()
 
 
-## One row of the grid: action name | key 1 | key 2 | controller buttons.
+## One row of the grid: action name | key 1 | key 2 | button 1 | button 2.
 func _add_row(action: String, shown_name: String) -> void:
 	var name_label := Label.new()
 	name_label.text = shown_name
 	%Grid.add_child(name_label)
-	for slot in KEY_SLOTS:
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(96, 0)
-		button.pressed.connect(_on_key_button_pressed.bind(action, slot))
-		%Grid.add_child(button)
-		_key_buttons["%s/%d" % [action, slot]] = button
-	var buttons: Array[String] = []
-	for event in InputMap.action_get_events(action):
-		if event is InputEventJoypadButton:
-			var index := (event as InputEventJoypadButton).button_index
-			buttons.append(BUTTON_NAMES.get(index, "Button %d" % index))
-	var pad_label := Label.new()
-	pad_label.text = ", ".join(buttons) if not buttons.is_empty() else "-"
-	%Grid.add_child(pad_label)
+	for kind in [Kind.KEY, Kind.PAD]:
+		for slot in SLOTS:
+			var button := Button.new()
+			button.custom_minimum_size = Vector2(88 if kind == Kind.KEY else 120, 0)
+			button.pressed.connect(_on_slot_pressed.bind(action, kind, slot))
+			%Grid.add_child(button)
+			_slot_buttons[_id(action, kind, slot)] = button
 
 
-## Writes the current keys on all the key buttons.
-func _refresh_keys() -> void:
+func _id(action: String, kind: Kind, slot: int) -> String:
+	return "%s/%d/%d" % [action, kind, slot]
+
+
+## Writes the current keys and buttons on all the slot buttons.
+func _refresh() -> void:
 	for action in ACTIONS:
-		var keys := _keys_of(action[0])
-		for slot in KEY_SLOTS:
-			var button: Button = _key_buttons["%s/%d" % [action[0], slot]]
-			button.text = _key_name(keys[slot]) if slot < keys.size() else "-"
+		for kind in [Kind.KEY, Kind.PAD]:
+			var codes := _codes_of(action[0], kind)
+			for slot in SLOTS:
+				var button: Button = _slot_buttons[_id(action[0], kind, slot)]
+				button.text = _code_name(kind, codes[slot]) if slot < codes.size() else "-"
 
 
-func _on_key_button_pressed(action: String, slot: int) -> void:
-	_waiting = "%s/%d" % [action, slot]
-	_key_buttons[_waiting].text = "Press a key..."
+func _on_slot_pressed(action: String, kind: Kind, slot: int) -> void:
+	_waiting = _id(action, kind, slot)
+	_slot_buttons[_waiting].text = "Press a key..." if kind == Kind.KEY else "Press a button..."
 
 
 func _input(event: InputEvent) -> void:
 	if _waiting == "":
 		return
+	var pressed_kind := -1
+	var code := 0
 	if event is InputEventKey and event.pressed and not event.echo:
-		# Any key counts, even Esc, so this key press must not also do anything else.
-		get_viewport().set_input_as_handled()
-		var parts := _waiting.split("/")
-		var focus_back: Button = _key_buttons[_waiting]
-		_waiting = ""
-		_rebind(parts[0], int(parts[1]), _physical(event as InputEventKey))
-		_refresh_keys()
-		focus_back.grab_focus()
-
-
-## Gives action's key number `slot` the new key. If another action (or the other slot)
-## already has that key, it gets this slot's old key instead (they swap).
-func _rebind(action: String, slot: int, new_key: Key) -> void:
-	var old_key := KEY_NONE
-	var keys := _keys_of(action)
-	if slot < keys.size():
-		old_key = keys[slot]
-	if old_key == new_key:
+		pressed_kind = Kind.KEY
+		code = _physical(event as InputEventKey)
+	elif event is InputEventJoypadButton and event.pressed:
+		pressed_kind = Kind.PAD
+		code = (event as InputEventJoypadButton).button_index
+	if pressed_kind == -1:
 		return
-	# Swap: whoever had the new key gets the old one.
+	# Any key counts, even Esc, so this press must not also do anything else.
+	get_viewport().set_input_as_handled()
+	var parts := _waiting.split("/")
+	var focus_back: Button = _slot_buttons[_waiting]
+	_waiting = ""
+	if pressed_kind == int(parts[1]):
+		_rebind(parts[0], pressed_kind as Kind, int(parts[2]), code)
+		GameSettings.save_controls()
+	_refresh()  # also puts the old text back when cancelled
+	focus_back.grab_focus()
+
+
+## Gives the action's key/button number `slot` the new code. If another action (or the other
+## slot) already has it, that one gets this slot's old code instead (they swap).
+func _rebind(action: String, kind: Kind, slot: int, new_code: int) -> void:
+	var codes := _codes_of(action, kind)
+	var old_code := codes[slot] if slot < codes.size() else -1
+	if old_code == new_code:
+		return
+	# Swap: whoever had the new code gets the old one.
 	for other in ACTIONS:
-		var other_keys := _keys_of(other[0])
-		var i := other_keys.find(new_key)
+		var other_codes := _codes_of(other[0], kind)
+		var i := other_codes.find(new_code)
 		if i != -1:
-			if old_key == KEY_NONE:
-				other_keys.remove_at(i)
+			if old_code == -1:
+				other_codes.remove_at(i)
 			else:
-				other_keys[i] = old_key
-			_set_keys(other[0], other_keys)
-	keys = _keys_of(action)
-	if slot < keys.size():
-		keys[slot] = new_key
+				other_codes[i] = old_code
+			_set_codes(other[0], kind, other_codes)
+	codes = _codes_of(action, kind)
+	if slot < codes.size():
+		codes[slot] = new_code
 	else:
-		keys.append(new_key)
-	_set_keys(action, keys)
+		codes.append(new_code)
+	_set_codes(action, kind, codes)
 
 
-## The action's keyboard keys, in order (as physical key codes).
-func _keys_of(action: String) -> Array[Key]:
-	var keys: Array[Key] = []
-	for event in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			keys.append(_physical(event as InputEventKey))
-	return keys
+## The action's keys (as physical key codes) or controller buttons (button numbers), in order.
+func _codes_of(action: String, kind: Kind) -> Array[int]:
+	return GameSettings.get_bindings(action, kind == Kind.PAD)
 
 
-## Replaces the action's keyboard keys (controller buttons are kept).
-func _set_keys(action: String, keys: Array[Key]) -> void:
-	for event in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			InputMap.action_erase_event(action, event)
-	for key in keys:
-		var event := InputEventKey.new()
-		event.physical_keycode = key
-		InputMap.action_add_event(action, event)
+## Replaces the action's keys or buttons. Everything else (the other kind, the stick) is kept.
+func _set_codes(action: String, kind: Kind, codes: Array[int]) -> void:
+	GameSettings.set_bindings(action, kind == Kind.PAD, codes)
 
 
 ## Which key it is by its position on the keyboard (works with any keyboard layout).
-func _physical(event: InputEventKey) -> Key:
+func _physical(event: InputEventKey) -> int:
 	return event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 
 
-## The name of a key as printed on the player's keyboard (e.g. "W", "Space", "Escape").
-func _key_name(physical_key: Key) -> String:
-	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(physical_key))
+## What to write on a slot button, e.g. "W", "Space", "A / Cross".
+func _code_name(kind: Kind, code: int) -> String:
+	return ControlNames.button_name(code) if kind == Kind.PAD else ControlNames.key_name(code)
+
+
+## Reset all: asks first, then puts every key and button back to the defaults
+## from Project Settings > Input Map.
+func _on_reset_pressed() -> void:
+	%ConfirmPopup.ask("Put all keys and buttons back to the defaults?", _reset, "Reset", "Cancel")
+	await %ConfirmPopup.closed
+	if is_inside_tree():
+		%ResetButton.grab_focus()
+
+
+func _reset() -> void:
+	GameSettings.reset_controls()
+	_refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if %ConfirmPopup.visible:
+		return  # the popup handles Esc itself
 	if event.is_action_pressed("ui_cancel"):
 		_on_back_pressed()
 

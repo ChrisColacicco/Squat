@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/controls_menu.gd" id="1_controls"]
+[ext_resource type="PackedScene" path="res://scenes/confirm_popup.tscn" id="2_popup"]
 
 [node name="ControlsMenu" type="Control"]
 layout_mode = 3
@@ -39,9 +40,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
+offset_left = -312.0
 offset_top = -116.0
-offset_right = 300.0
+offset_right = 312.0
 offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -50,9 +51,9 @@ theme_override_constants/separation = 24
 [node name="Grid" type="GridContainer" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 12
+theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 4
-columns = 4
+columns = 5
 
 [node name="ActionHeader" type="Label" parent="Content/Grid"]
 layout_mode = 2
@@ -69,14 +70,34 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
 text = "Key 2"
 
-[node name="ControllerHeader" type="Label" parent="Content/Grid"]
+[node name="Pad1Header" type="Label" parent="Content/Grid"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
-text = "Controller"
+text = "Button 1"
 
-[node name="BackButton" type="Button" parent="Content"]
+[node name="Pad2Header" type="Label" parent="Content/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
+text = "Button 2"
+
+[node name="Buttons" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 16
+
+[node name="ResetButton" type="Button" parent="Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+text = "Reset all"
+
+[node name="BackButton" type="Button" parent="Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Back"
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("2_popup")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

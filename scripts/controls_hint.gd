@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Shows keyboard keys, or controller buttons while a controller is plugged in.
 ## It fades out once the player has moved AND pressed interact, and then never
 ## shows again for this save ("seen_controls_hint" in the save file).
-## The words are in scripts/controls_hint_text.gd.
+## The words are in scripts/controls_hint_text.gd; the key names come from the real
+## (possibly rebound) controls, via ControlNames.
 
 const SEEN_FLAG := "seen_controls_hint"
 const FADE_SECONDS := 1.0
@@ -23,9 +24,16 @@ func _ready() -> void:
 
 
 func _refresh_text() -> void:
-	var lines := ControlsHintText.KEYBOARD
-	if not Input.get_connected_joypads().is_empty():
-		lines = ControlsHintText.CONTROLLER
+	var pad := not Input.get_connected_joypads().is_empty()
+	var names := {
+		"move": ControlNames.move(pad),
+		"interact": ControlNames.first("interact", pad),
+		"key_items": ControlNames.first("key_items", pad),
+		"menu": ControlNames.first("menu", pad),
+	}
+	var lines: Array[String] = []
+	for line in ControlsHintText.LINES:
+		lines.append(line.format(names))
 	%HintLabel.text = "\n".join(lines)
 
 
