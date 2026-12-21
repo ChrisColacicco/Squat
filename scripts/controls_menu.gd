@@ -6,7 +6,7 @@ extends Control
 ## or the other way round) cancels.
 ## If another action already has it, the two swap (Creech's rule), so nothing is left unbound.
 ## Only controller BUTTONS are listed; the left stick also moves you but is never shown.
-## Changes are not saved yet (that's the next step).
+## Every change is saved right away (GameSettings.save_controls, in user://settings.cfg).
 
 ## The actions to list, in order, with the name shown on screen.
 const ACTIONS := [
@@ -110,6 +110,7 @@ func _input(event: InputEvent) -> void:
 	_waiting = ""
 	if pressed_kind == int(parts[1]):
 		_rebind(parts[0], pressed_kind as Kind, int(parts[2]), code)
+		GameSettings.save_controls()
 	_refresh()  # also puts the old text back when cancelled
 	focus_back.grab_focus()
 
@@ -141,30 +142,12 @@ func _rebind(action: String, kind: Kind, slot: int, new_code: int) -> void:
 
 ## The action's keys (as physical key codes) or controller buttons (button numbers), in order.
 func _codes_of(action: String, kind: Kind) -> Array[int]:
-	var codes: Array[int] = []
-	for event in InputMap.action_get_events(action):
-		if kind == Kind.KEY and event is InputEventKey:
-			codes.append(_physical(event as InputEventKey))
-		elif kind == Kind.PAD and event is InputEventJoypadButton:
-			codes.append((event as InputEventJoypadButton).button_index)
-	return codes
+	return GameSettings.get_bindings(action, kind == Kind.PAD)
 
 
 ## Replaces the action's keys or buttons. Everything else (the other kind, the stick) is kept.
 func _set_codes(action: String, kind: Kind, codes: Array[int]) -> void:
-	for event in InputMap.action_get_events(action):
-		if (kind == Kind.KEY and event is InputEventKey) or (kind == Kind.PAD and event is InputEventJoypadButton):
-			InputMap.action_erase_event(action, event)
-	for code in codes:
-		if kind == Kind.KEY:
-			var key_event := InputEventKey.new()
-			key_event.physical_keycode = code as Key
-			InputMap.action_add_event(action, key_event)
-		else:
-			var pad_event := InputEventJoypadButton.new()
-			pad_event.device = -1  # any controller
-			pad_event.button_index = code as JoyButton
-			InputMap.action_add_event(action, pad_event)
+	GameSettings.set_bindings(action, kind == Kind.PAD, codes)
 
 
 ## Which key it is by its position on the keyboard (works with any keyboard layout).

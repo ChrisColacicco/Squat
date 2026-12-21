@@ -42,6 +42,10 @@ New project, starting fresh. The previous attempts are kept on the
 - Autoload GameSettings (scripts/game_settings.gd): holds master/music/sfx volume, vsync,
   window_mode (enum WindowMode, same order as the dropdown). Loads + applies on startup;
   set_*() functions apply and save immediately to user://settings.cfg (ConfigFile).
+  Controls: REBINDABLE actions; get_bindings(action, pad) / set_bindings(action, pad, codes)
+  (keys = physical key codes, pad = button numbers; the stick is never touched); save_controls().
+  The [controls] section is only written once the player has rebound something (custom_controls),
+  and is applied to the InputMap on startup.
   settings_menu only reads from / calls GameSettings, never AudioServer/DisplayServer directly.
 - Autoload SaveManager (scripts/save_manager.gd): 3 slots as JSON at user://save_slot_N.json
   (keys: version, player_name, day, time_of_day, items, fridge, seen_guide_welcome, gave_guide_meal, seen_controls_hint, appearance {skin, hair, shirt, pants}). load_slot(n) returns {} if empty, save_slot(n, data),
@@ -189,7 +193,7 @@ New project, starting fresh. The previous attempts are kept on the
   Slot buttons: press one, then any key (even Esc) / controller button to rebind it; the other kind
   cancels. A key/button another action already has is swapped (that action gets the old one;
   Creech's rule). Keys are physical_keycode. Only controller buttons are listed (not the stick).
-  Not saved yet. %BackButton / Esc return to Settings.
+  Saved right away (GameSettings.save_controls). %BackButton / Esc return to Settings.
 - controls_hint.tscn (scripts/controls_hint.gd, CanvasLayer): first-time controls box, top-left
   (%Panel, %HintLabel). Keyboard lines, or controller lines while a controller is plugged in
   (swaps live). Hidden while Dialogue is open. Fades out once you've moved AND pressed interact
@@ -267,7 +271,7 @@ ask Creech before building that part. Build each one in small steps like everyth
   with its key and controller button, and a way to rebind each one.
 - Plan (one step each): DONE Controls page that only shows the current bindings, opened from the
   Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); DONE rebind a
-  controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
+  controller button; DONE save the bindings (user://settings.cfg via GameSettings) and load them on
   startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
 - Left stick also moves you (Input Map), but prompts only ever show the d-pad.
 - A key already used by another action: they swap (Creech's call).

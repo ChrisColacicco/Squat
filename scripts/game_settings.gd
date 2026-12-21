@@ -15,6 +15,12 @@ var sfx_volume := 1.0
 var vsync := true
 var window_mode := WindowMode.WINDOWED
 
+## The actions the player can rebind on the Controls screen.
+const REBINDABLE := ["move_up", "move_down", "move_left", "move_right", "interact", "key_items", "menu"]
+## True once the player has changed a key/button. Only then are the controls saved,
+## so changes to the defaults in Project Settings > Input Map still reach everyone else.
+var custom_controls := false
+
 
 func _ready() -> void:
 	load_settings()
@@ -57,6 +63,45 @@ func set_window_mode(mode: WindowMode) -> void:
 	save_settings()
 
 
+# --- Controls (keys and controller buttons) ---
+# Keys are stored as physical key codes (the key's position on the keyboard),
+# controller buttons as Godot's button numbers. The left stick is never touched.
+
+## The action's keys (pad = false) or controller buttons (pad = true), in order.
+func get_bindings(action: String, pad: bool) -> Array[int]:
+	var codes: Array[int] = []
+	for event in InputMap.action_get_events(action):
+		if not pad and event is InputEventKey:
+			var key := event as InputEventKey
+			codes.append(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
+		elif pad and event is InputEventJoypadButton:
+			codes.append((event as InputEventJoypadButton).button_index)
+	return codes
+
+
+## Replaces the action's keys or controller buttons (doesn't save; call save_controls()).
+func set_bindings(action: String, pad: bool, codes: Array[int]) -> void:
+	for event in InputMap.action_get_events(action):
+		if (not pad and event is InputEventKey) or (pad and event is InputEventJoypadButton):
+			InputMap.action_erase_event(action, event)
+	for code in codes:
+		if pad:
+			var pad_event := InputEventJoypadButton.new()
+			pad_event.device = -1  # any controller
+			pad_event.button_index = code as JoyButton
+			InputMap.action_add_event(action, pad_event)
+		else:
+			var key_event := InputEventKey.new()
+			key_event.physical_keycode = code as Key
+			InputMap.action_add_event(action, key_event)
+
+
+## Called by the Controls screen after a rebind.
+func save_controls() -> void:
+	custom_controls = true
+	save_settings()
+
+
 # --- Saving and loading ---
 
 func save_settings() -> void:
@@ -66,6 +111,12 @@ func save_settings() -> void:
 	config.set_value("audio", "sfx_volume", sfx_volume)
 	config.set_value("display", "vsync", vsync)
 	config.set_value("display", "window_mode", window_mode)
+	if custom_controls:
+		for action in REBINDABLE:
+			config.set_value("controls", action, {
+				"keys": get_bindings(action, false),
+				"pad": get_bindings(action, true),
+			})
 	var error := config.save(SETTINGS_PATH)
 	if error != OK:
 		push_error("Couldn't save settings (error %d)" % error)
@@ -82,6 +133,18 @@ func load_settings() -> void:
 	sfx_volume = config.get_value("audio", "sfx_volume", 1.0)
 	vsync = config.get_value("display", "vsync", true)
 	window_mode = config.get_value("display", "window_mode", WindowMode.WINDOWED)
+	if config.has_section("controls"):
+		custom_controls = true
+		for action in REBINDABLE:
+			var saved: Dictionary = config.get_value("controls", action, {})
+			if saved.has("keys"):
+				var keys: Array[int] = []
+				keys.assign(saved["keys"])
+				set_bindings(action, false, keys)
+			if saved.has("pad"):
+				var buttons: Array[int] = []
+				buttons.assign(saved["pad"])
+				set_bindings(action, true, buttons)
 	print("Settings loaded from ", ProjectSettings.globalize_path(SETTINGS_PATH))
 
 
