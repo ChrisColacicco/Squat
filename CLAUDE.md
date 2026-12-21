@@ -184,9 +184,11 @@ New project, starting fresh. The previous attempts are kept on the
   %TimeLabel), updates itself on GameClock.time_changed. Add it to every game room.
   ian_house has TEMPORARY test keys: T = spend 1 part of the day, N = sleep (next day).
 - controls_menu.tscn (scripts/controls_menu.gd): Controls screen, opened by %ControlsButton on the
-  Settings screen. %Grid (3 columns: Action | Keyboard | Controller, header row in red) is filled
-  from InputMap for each action in ACTIONS. BUTTON_NAMES = controller button names.
-  %BackButton / Esc return to Settings. Read-only for now (rebinding is roadmap 2b).
+  Settings screen. %Grid (4 columns: Action | Key 1 | Key 2 | Controller, header row in red) is
+  filled from InputMap for each action in ACTIONS. BUTTON_NAMES = controller button names.
+  Key buttons: press one, then any key (even Esc) to rebind it. A key another action already has
+  is swapped (that action gets the old key; Creech's rule). Keys are physical_keycode.
+  Not saved yet. %BackButton / Esc return to Settings.
 - controls_hint.tscn (scripts/controls_hint.gd, CanvasLayer): first-time controls box, top-left
   (%Panel, %HintLabel). Keyboard lines, or controller lines while a controller is plugged in
   (swaps live). Hidden while Dialogue is open. Fades out once you've moved AND pressed interact
@@ -262,12 +264,12 @@ ask Creech before building that part. Build each one in small steps like everyth
 - A Controls page listing every action (move up/down/left/right, interact, menu, key items)
   with its key and controller button, and a way to rebind each one.
 - Plan (one step each): DONE Controls page that only shows the current bindings, opened from the
-  Settings screen; rebind a keyboard key (press the button, then the new key); rebind a
+  Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); rebind a
   controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
   startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
 - Note: movement has no controller stick bound yet, only the d-pad (add left stick in Input Map?).
-- Open questions: also reachable from the in-game menu (its Settings button)? Can two actions
-  share a key (warn, swap, or block)?
+- A key already used by another action: they swap (Creech's call).
+- Open question: also reachable from the in-game menu (its Settings button)?
 
 ### 3. Stats
 Five stats, each with 5 ranks. Rank names so far (Creech is still fine-tuning; TBD = not named yet):

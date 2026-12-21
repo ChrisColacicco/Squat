@@ -39,9 +39,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -100.0
-offset_right = 260.0
+offset_left = -300.0
+offset_top = -116.0
+offset_right = 300.0
 offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -50,19 +50,24 @@ theme_override_constants/separation = 24
 [node name="Grid" type="GridContainer" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 10
-columns = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 4
 
 [node name="ActionHeader" type="Label" parent="Content/Grid"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
 text = "Action"
 
-[node name="KeyboardHeader" type="Label" parent="Content/Grid"]
+[node name="Key1Header" type="Label" parent="Content/Grid"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
-text = "Keyboard"
+text = "Key 1"
+
+[node name="Key2Header" type="Label" parent="Content/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
+text = "Key 2"
 
 [node name="ControllerHeader" type="Label" parent="Content/Grid"]
 layout_mode = 2
