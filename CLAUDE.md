@@ -224,6 +224,64 @@ New project, starting fresh. The previous attempts are kept on the
 - Later: placeholder background art / logo.
 - Later: replace placeholder background with art of the squat house.
 
+## Roadmap (planned features, not built yet)
+Creech's ideas, written down so they don't get lost. "Open question" = not decided yet;
+ask Creech before building that part. Build each one in small steps like everything else.
+
+### 1. Easier interacting with NPCs and objects
+- Problem: talking to the Guide often fails when you face him from the top or the sides.
+- Likely cause: %InteractRay is a 1-pixel-thin line from the player's feet, and the Npc's
+  collision box is small (12x8 px). If the player is a few pixels off to the side, or their feet
+  are a bit higher/lower than the NPC's feet, the line misses the box.
+- Idea for the fix: swap the thin ray for a small box in front of the player (ShapeCast2D or
+  Area2D, roughly 12x12 px) that picks the closest thing it touches. Same interact(player) /
+  facing_thing() as now, so furniture and the game menu keep working.
+- Test: walk up to the Guide and the fridge from all four sides, a few pixels off-centre too;
+  interact should work every time, and not reach things that are clearly too far away.
+
+### 2. Controls tutorial text
+- Short hints like "WASD / arrows to move", "E / Space to interact", "Esc / Tab for the menu",
+  "Q for key items" (and the controller buttons).
+- Open question: where it shows. Options: on screen when you first walk into Ian's house,
+  said by the Guide in his welcome, a small hint box at the bottom that fades out, or a
+  Controls page in the game menu. (Could be more than one.)
+- Open question: show keyboard or controller buttons depending on what was used last?
+- Text goes in a data file like first_day_text.gd so Creech can write it.
+
+### 3. Stats
+Five stats, each with 5 ranks. Rank names so far (Creech is still fine-tuning; TBD = not named yet):
+
+| Stat | What it is | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Toughness | How tough you are | Dweeb | Weakling | TBD | TBD | TBD |
+| Street smarts | Knowledge | TBD | TBD | TBD | TBD | TBD |
+| Guts | Courage | TBD | TBD | TBD | TBD | TBD |
+| Style | Your coolness | Poser | TBD | TBD | TBD | TBD |
+| Empathy | Kindness | TBD | TBD | TBD | TBD | Empath |
+
+- Certain actions give +1 to +3 to a stat.
+- Stats are how you advance certain relationships and get into areas and get items (see 4).
+- Open question: limits (max points / how fast you can rank up).
+- Open question: which actions raise which stat, and by how much.
+- Suggestion (not decided): actions add hidden points, and the rank goes up when the points pass
+  a threshold (for example 10, 25, 45, 70 for ranks 2 to 5). Pacing can then be tuned by changing
+  only the thresholds, without touching any actions.
+- Probably: a Stats page in the game menu, saved in the save file like items.
+
+### 4. Relationships
+- Persona-style social links with the people in Suffering / the squat.
+- Stats gate progress: some relationship steps need a stat at a certain rank
+  (e.g. a scene that needs Guts 3). Stats also unlock areas and items.
+- Open questions: how a relationship levels up (talking, gifts, events, time spent?),
+  how many levels, what you get from them, who the characters are, and whether it shows
+  on the "Crew page" idea in the game menu.
+
+### Suggested order
+1. Interaction fix (small, self-contained, makes testing everything else less annoying).
+2. Controls tutorial text, once its placement is decided.
+3. Stats (data + saving + a menu page), then the actions that raise them.
+4. Relationships, which build on stats.
+
 ## Notes
 - Fullscreen can't be tested in the game window embedded in the editor;
   turn off embedding (Game tab) or run the game in its own window.
