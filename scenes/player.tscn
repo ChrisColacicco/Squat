@@ -10,6 +10,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(10, 6)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_reach"]
+size = Vector2(12, 12)
+
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
 script = ExtResource("1_player")
@@ -41,7 +44,8 @@ texture = ExtResource("6_hair")
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_feet")
 
-[node name="InteractRay" type="RayCast2D" parent="."]
+[node name="InteractBox" type="ShapeCast2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(0, -3)
-target_position = Vector2(0, 12)
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_reach")
+target_position = Vector2(0, 0)
