@@ -102,6 +102,14 @@ func save_controls() -> void:
 	save_settings()
 
 
+## Puts every action back to the defaults from Project Settings > Input Map,
+## and removes the saved controls from settings.cfg.
+func reset_controls() -> void:
+	InputMap.load_from_project_settings()
+	custom_controls = false
+	save_settings()
+
+
 # --- Saving and loading ---
 
 func save_settings() -> void:

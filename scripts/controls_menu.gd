@@ -53,6 +53,7 @@ func _ready() -> void:
 	for action in ACTIONS:
 		_add_row(action[0], action[1])
 	_refresh()
+	%ResetButton.pressed.connect(_on_reset_pressed)
 	%BackButton.pressed.connect(_on_back_pressed)
 	%BackButton.grab_focus()
 
@@ -162,7 +163,23 @@ func _code_name(kind: Kind, code: int) -> String:
 	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code as Key))
 
 
+## Reset all: asks first, then puts every key and button back to the defaults
+## from Project Settings > Input Map.
+func _on_reset_pressed() -> void:
+	%ConfirmPopup.ask("Put all keys and buttons back to the defaults?", _reset, "Reset", "Cancel")
+	await %ConfirmPopup.closed
+	if is_inside_tree():
+		%ResetButton.grab_focus()
+
+
+func _reset() -> void:
+	GameSettings.reset_controls()
+	_refresh()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if %ConfirmPopup.visible:
+		return  # the popup handles Esc itself
 	if event.is_action_pressed("ui_cancel"):
 		_on_back_pressed()
 

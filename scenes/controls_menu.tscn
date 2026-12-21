@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/controls_menu.gd" id="1_controls"]
+[ext_resource type="PackedScene" path="res://scenes/confirm_popup.tscn" id="2_popup"]
 
 [node name="ControlsMenu" type="Control"]
 layout_mode = 3
@@ -79,9 +80,24 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.839, 0.282, 0.282, 1)
 text = "Button 2"
 
-[node name="BackButton" type="Button" parent="Content"]
+[node name="Buttons" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 16
+
+[node name="ResetButton" type="Button" parent="Content/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+text = "Reset all"
+
+[node name="BackButton" type="Button" parent="Content/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 text = "Back"
+
+[node name="ConfirmPopup" parent="." instance=ExtResource("2_popup")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
