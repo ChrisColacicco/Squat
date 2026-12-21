@@ -7,10 +7,12 @@ const KEYBOARD: Array[String] = [
 	"WASD: move",
 	"E: interact",
 	"Q: show items",
+	"Esc: menu",
 ]
 
 const CONTROLLER: Array[String] = [
 	"Stick / D-pad: move",
 	"A / Cross: interact",
 	"X / Square: show items",
+	"Start: menu",
 ]

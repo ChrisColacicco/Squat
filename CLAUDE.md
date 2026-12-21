@@ -254,6 +254,16 @@ ask Creech before building that part. Build each one in small steps like everyth
 - Open question: show keyboard or controller buttons depending on what was used last?
 - Text goes in a data file like first_day_text.gd so Creech can write it.
 
+### 2b. Controls page + rebinding (Creech wants both)
+- A Controls page listing every action (move up/down/left/right, interact, menu, key items)
+  with its key and controller button, and a way to rebind each one.
+- Plan (one step each): Controls page that only shows the current bindings, opened from the
+  Settings screen; rebind a keyboard key (press the button, then the new key); rebind a
+  controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
+  startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
+- Open questions: also reachable from the in-game menu (its Settings button)? Can two actions
+  share a key (warn, swap, or block)?
+
 ### 3. Stats
 Five stats, each with 5 ranks. Rank names so far (Creech is still fine-tuning; TBD = not named yet):
 

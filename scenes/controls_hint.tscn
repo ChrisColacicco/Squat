@@ -16,4 +16,5 @@ layout_mode = 2
 theme_override_constants/line_spacing = 4
 text = "WASD: move
 E: interact
-Q: show items"
+Q: show items
+Esc: menu"
