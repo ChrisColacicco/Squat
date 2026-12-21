@@ -195,7 +195,8 @@ New project, starting fresh. The previous attempts are kept on the
   (outside a text box), then sets "seen_controls_hint" in the save so it never shows again.
   Text in scripts/controls_hint_text.gd (class ControlsHintText: KEYBOARD, CONTROLLER).
   In ian_house before GameMenu.
-- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad;
+- Input actions (Project Settings > Input Map): move_left/right/up/down = A/D/W/S + arrow keys + d-pad + left stick
+  (all prompts and the Controls screen show only the d-pad, Creech's rule);
   interact = E, Space, controller bottom button (A / Cross). Also moves the text box on.
   menu = Esc, Tab, Y / Triangle (button 3), Start (button 6).
   key_items = Q, X / Square (button 2): opens the key items pop-up.
@@ -267,7 +268,7 @@ ask Creech before building that part. Build each one in small steps like everyth
   Settings screen; DONE rebind a keyboard key (swap if taken) (press the button, then the new key); rebind a
   controller button; save the bindings (user://settings.cfg via GameSettings) and load them on
   startup; "Reset to defaults"; the controls hint box reads the real bindings instead of fixed text.
-- Note: movement has no controller stick bound yet, only the d-pad (add left stick in Input Map?).
+- Left stick also moves you (Input Map), but prompts only ever show the d-pad.
 - A key already used by another action: they swap (Creech's call).
 - Open question: also reachable from the in-game menu (its Settings button)?
 
