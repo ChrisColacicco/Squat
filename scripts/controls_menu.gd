@@ -5,7 +5,7 @@ extends Control
 ## new key or controller button. Pressing the other kind (a key while waiting for a button,
 ## or the other way round) cancels.
 ## If another action already has it, the two swap (Creech's rule), so nothing is left unbound.
-## Only controller BUTTONS are listed; the left stick also moves you but is never shown.
+## Names come from ControlNames. Only controller BUTTONS are listed; the left stick also moves you but is never shown.
 ## Every change is saved right away (GameSettings.save_controls, in user://settings.cfg).
 
 ## The actions to list, in order, with the name shown on screen.
@@ -21,24 +21,6 @@ const ACTIONS := [
 
 ## How many keys and how many controller buttons each action can have.
 const SLOTS := 2
-
-## Names for controller buttons (Godot's button numbers). Xbox name / PlayStation name.
-const BUTTON_NAMES := {
-	JOY_BUTTON_A: "A / Cross",
-	JOY_BUTTON_B: "B / Circle",
-	JOY_BUTTON_X: "X / Square",
-	JOY_BUTTON_Y: "Y / Triangle",
-	JOY_BUTTON_BACK: "Back / Share",
-	JOY_BUTTON_START: "Start / Options",
-	JOY_BUTTON_LEFT_SHOULDER: "LB / L1",
-	JOY_BUTTON_RIGHT_SHOULDER: "RB / R1",
-	JOY_BUTTON_LEFT_STICK: "L3",
-	JOY_BUTTON_RIGHT_STICK: "R3",
-	JOY_BUTTON_DPAD_UP: "D-pad up",
-	JOY_BUTTON_DPAD_DOWN: "D-pad down",
-	JOY_BUTTON_DPAD_LEFT: "D-pad left",
-	JOY_BUTTON_DPAD_RIGHT: "D-pad right",
-}
 
 ## The two kinds of slot: keyboard keys and controller buttons.
 enum Kind { KEY, PAD }
@@ -158,9 +140,7 @@ func _physical(event: InputEventKey) -> int:
 
 ## What to write on a slot button, e.g. "W", "Space", "A / Cross".
 func _code_name(kind: Kind, code: int) -> String:
-	if kind == Kind.PAD:
-		return BUTTON_NAMES.get(code, "Button %d" % code)
-	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code as Key))
+	return ControlNames.button_name(code) if kind == Kind.PAD else ControlNames.key_name(code)
 
 
 ## Reset all: asks first, then puts every key and button back to the defaults
